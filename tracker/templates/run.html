@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pill with context %}
+{% block title %}Run #{{ run.id }}{% endblock %}
+{% block content %}
+<div class="head">
+  <div>
+    <p class="crumb">Run #{{ run.id }} · {{ run.created_at.strftime('%Y-%m-%d %H:%M') }} · {{ run.executed_by or 'unknown tester' }}{% if run.sprint %} · {{ run.sprint.name }}{% endif %}</p>
+    <h1><a href="{{ url_for('tracker.test_case', tid=run.test_case.id) }}">{{ run.test_case.title }}</a></h1>
+  </div>
+  <div class="big-status">{{ pill(run.status) }}</div>
+</div>
+<table class="table">
+  <thead><tr><th>#</th><th>Step</th><th>Expected</th><th>Actual</th><th>Evidence</th><th>Result</th></tr></thead>
+  <tbody>
+  {% for s in run.test_case.steps %}{% set r = run.result_for(s) %}
+    <tr><td>{{ loop.index }}</td><td>{{ s.action }}</td><td>{{ s.expected }}</td><td>{{ r.actual if r else '' }}</td>
+      <td>{{ r.evidence if r else '' }}</td><td>{{ pill(r.result if r else 'not_run') }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% if run.note %}<p><b>Note:</b> {{ run.note }}</p>{% endif %}
+<h2>What this result changed</h2>
+<ul class="rows">
+  {% for req in run.test_case.requirements %}
+  <li><a href="{{ url_for('tracker.requirement', rid=req.id) }}"><code>{{ req.code }}</code> {{ req.title }}</a> is now {{ pill(req.status) }}</li>
+  {% endfor %}
+</ul>
+{% if run.sprint %}<p><a class="btn" href="{{ url_for('tracker.sprint', sid=run.sprint.id) }}">Open the sprint board</a></p>{% endif %}
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pill, csrf with context %}
+{% block title %}Test cases · {{ project.name }}{% endblock %}
+{% block content %}
+<div class="head">
+  <h1>{{ 'Archived test cases' if archived else 'Test cases' }}</h1>
+  <a class="link" href="{{ url_for('tracker.tests', pid=project.id, archived='0' if archived else '1') }}">{{ 'Show active' if archived else 'Show archived' }}</a>
+</div>
+<div class="cols">
+<section>
+<table class="table">
+  <thead><tr><th>Test case</th><th>Requirements</th><th>Steps</th><th>Runs</th><th>Last result</th><th></th></tr></thead>
+  <tbody>
+  {% for t in items %}
+    <tr><td><a href="{{ url_for('tracker.test_case', tid=t.id) }}">{{ t.title }}</a></td>
+      <td>{% for r in t.requirements %}<code>{{ r.code }}</code> {% else %}<span class="muted">none</span>{% endfor %}</td>
+      <td>{{ t.steps|length }}</td><td>{{ t.runs|length }}</td><td>{{ pill(t.status) }}</td>
+      <td><a class="btn small" href="{{ url_for('tracker.run_form', tid=t.id) }}">Run</a></td></tr>
+  {% else %}<tr><td colspan="6" class="empty">No test cases yet.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</section>
+{% if not archived %}
+<aside>
+  <details class="panel" open>
+    <summary>New test case</summary>
+    <form method="post" action="{{ url_for('tracker.create_test', pid=project.id) }}" class="stack">
+      {{ csrf() }}
+      <label>Title <input name="title" required maxlength="200"></label>
+      <label>Preconditions <textarea name="preconditions" rows="2"></textarea></label>
+      <fieldset><legend>Tests these requirements</legend>
+        {% for r in project.requirements if not r.archived %}
+        <label class="check"><input type="checkbox" name="requirement_ids" value="{{ r.id }}"> <code>{{ r.code }}</code> {{ r.title }}</label>
+        {% else %}<p class="muted">Write a requirement first.</p>{% endfor %}
+      </fieldset>
+      <button>Create test case</button>
+    </form>
+  </details>
+</aside>
+{% endif %}
+</div>
+{% endblock %}

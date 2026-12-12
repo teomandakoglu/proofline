@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Run · {{ test.title }}{% endblock %}
+{% block content %}
+<div class="head">
+  <div><p class="crumb">Test run</p><h1>{{ test.title }}</h1>
+  {% if test.preconditions %}<p class="muted">Preconditions: {{ test.preconditions }}</p>{% endif %}</div>
+</div>
+<form method="post" action="{{ url_for('tracker.save_run', tid=test.id) }}" class="run">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="grid">
+    <label>Tester <input name="executed_by" maxlength="80" placeholder="Your name"></label>
+    <label>Sprint <select name="sprint_id"><option value="">No sprint</option>{% for s in sprints %}<option value="{{ s.id }}" {{ 'selected' if s.id == sprint_id }}>{{ s.name }}</option>{% endfor %}</select></label>
+  </div>
+  <ol class="steps run-steps">
+  {% for s in test.steps %}
+    <li>
+      <div class="step-body"><b>{{ s.action }}</b>{% if s.expected %}<span class="muted">Expected: {{ s.expected }}</span>{% endif %}</div>
+      <fieldset class="result">
+        <legend class="sr">Result of step {{ loop.index }}</legend>
+        <label class="r-pass"><input type="radio" name="result_{{ s.id }}" value="passed"> Pass</label>
+        <label class="r-fail"><input type="radio" name="result_{{ s.id }}" value="failed"> Fail</label>
+        <label class="r-skip"><input type="radio" name="result_{{ s.id }}" value="" checked> Not run</label>
+      </fieldset>
+      <div class="grid">
+        <label>Actual result <input name="actual_{{ s.id }}"></label>
+        <label>Evidence <small>(link or note)</small><input name="evidence_{{ s.id }}" maxlength="1000"></label>
+      </div>
+    </li>
+  {% else %}<li class="empty">This test has no steps. Add steps before running it.</li>{% endfor %}
+  </ol>
+  <label>Note <textarea name="note" rows="2"></textarea></label>
+  <button {{ 'disabled' if not test.steps }}>Save result</button>
+</form>
+{% endblock %}

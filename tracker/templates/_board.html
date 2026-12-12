@@ -1,0 +1,17 @@
+<section class="board-summary">
+  <progress max="100" value="{{ board.summary.progress }}"></progress>
+  <b>{{ board.summary.progress }}%</b> verified · {{ board.summary.total }} requirements
+</section>
+<div class="board">
+  {% for col in board.columns %}
+  <div class="col s-{{ col.status }}">
+    <h3>{{ col.label }} <span>{{ col.requirements|length }}</span></h3>
+    {% for r in col.requirements %}
+    <a class="ticket" href="{{ url_for('tracker.requirement', rid=r.id) }}">
+      <code>{{ r.code }}</code> {{ r.title }}
+      <small>{% for t in r.active_tests %}<i class="dot s-{{ t.status }}" title="{{ t.title }}: {{ label(t.status) }}"></i>{% endfor %}</small>
+    </a>
+    {% endfor %}
+  </div>
+  {% endfor %}
+</div>

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pill, prio, csrf, priority_select, post_button with context %}
+{% block title %}{{ req.code }} {{ req.title }}{% endblock %}
+{% block content %}
+<div class="head">
+  <div>
+    <p class="crumb">{{ req.epic.title }} · {{ prio(req.priority) }}</p>
+    <h1><code>{{ req.code }}</code> {{ req.title }} {% if req.archived %}<span class="tag">archived</span>{% endif %}</h1>
+  </div>
+  <div class="big-status">{{ pill(req.status) }}</div>
+</div>
+<div class="cols">
+<section>
+  {% if req.description %}<p>{{ req.description }}</p>{% endif %}
+  <h2>Acceptance criteria</h2>
+  {% if req.criteria %}<ol class="criteria">{% for c in req.criteria %}<li>{{ c }}</li>{% endfor %}</ol>
+  {% else %}<p class="muted">No acceptance criteria yet.</p>{% endif %}
+
+  <h2>Linked test cases</h2>
+  <table class="table">
+    <thead><tr><th>Test case</th><th>Steps</th><th>Last result</th><th></th></tr></thead>
+    <tbody>
+    {% for t in req.test_cases %}
+      <tr class="{{ 'is-archived' if t.archived }}"><td><a href="{{ url_for('tracker.test_case', tid=t.id) }}">{{ t.title }}</a>{% if t.archived %} <span class="tag">archived</span>{% endif %}</td>
+        <td>{{ t.steps|length }}</td><td>{{ pill(t.status) }}</td>
+        <td><a class="btn small" href="{{ url_for('tracker.run_form', tid=t.id) }}">Run</a></td></tr>
+    {% else %}<tr><td colspan="4" class="empty">No tests yet. <a href="{{ url_for('tracker.tests', pid=req.project_id) }}">Write one</a>.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+
+  <h2>History</h2>
+  <table class="table">
+    <thead><tr><th>Run</th><th>Test case</th><th>By</th><th>When</th><th>Result</th></tr></thead>
+    <tbody>
+    {% for run in runs %}
+      <tr class="run-row"><td><a href="{{ url_for('tracker.run_detail', run_id=run.id) }}">#{{ run.id }}</a></td><td>{{ run.test_case.title }}</td>
+        <td>{{ run.executed_by or '—' }}</td><td>{{ run.created_at.strftime('%Y-%m-%d %H:%M') }}</td><td>{{ pill(run.status) }}</td></tr>
+    {% else %}<tr><td colspan="5" class="empty">No test runs yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+<aside>
+  <section class="panel">
+    <h2>Sprints</h2>
+    {% for s in req.sprints %}<p><a href="{{ url_for('tracker.sprint', sid=s.id) }}">{{ s.name }}</a> <span class="tag t-{{ s.state }}">{{ s.state }}</span></p>
+    {% else %}<p class="muted">Not in a sprint.</p>{% endfor %}
+  </section>
+  <details class="panel">
+    <summary>Edit requirement</summary>
+    <form method="post" action="{{ url_for('tracker.edit_requirement', rid=req.id) }}" class="stack">
+      {{ csrf() }}
+      <label>Epic <select name="epic_id">{% for e in project.epics %}<option value="{{ e.id }}" {{ 'selected' if e.id == req.epic_id }}>{{ e.title }}</option>{% endfor %}</select></label>
+      <label>Title <input name="title" value="{{ req.title }}" required maxlength="200"></label>
+      <label>Description <textarea name="description" rows="3">{{ req.description }}</textarea></label>
+      <label>Acceptance criteria <small>(one per line)</small><textarea name="acceptance_criteria" rows="4">{{ req.acceptance_criteria }}</textarea></label>
+      <label>Priority {{ priority_select(req.priority) }}</label>
+      <button>Save</button>
+    </form>
+    {{ post_button(url_for('tracker.archive_requirement', rid=req.id), 'Restore' if req.archived else 'Archive requirement') }}
+  </details>
+  <p class="small muted">Updated {{ req.updated_at.strftime('%Y-%m-%d %H:%M') }}</p>
+</aside>
+</div>
+{% endblock %}

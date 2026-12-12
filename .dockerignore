@@ -1,0 +1,11 @@
+# Allow-list: only what the image needs. .git, .env files, tests output and notes stay out.
+*
+!tracker/
+!tests/
+!wsgi.py
+!gunicorn.conf.py
+!pytest.ini
+!pyproject.toml
+!requirements.txt
+!requirements-dev.txt
+**/__pycache__

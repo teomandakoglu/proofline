@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf with context %}
+{% block title %}Sprints · {{ project.name }}{% endblock %}
+{% block content %}
+<div class="head"><h1>Sprints</h1></div>
+<div class="cols">
+<section class="cards">
+  {% for s in project.sprints|reverse %}
+  <a class="card" href="{{ url_for('tracker.sprint', sid=s.id) }}">
+    <h2>{{ s.name }} <span class="tag t-{{ s.state }}">{{ s.state }}</span></h2>
+    <p class="muted">{{ s.goal or '—' }}</p>
+    <progress max="100" value="{{ s.summary.progress }}"></progress>
+    <p class="small">{{ s.summary.progress }}% verified · {{ s.summary.total }} requirements{% if s.start_date %} · {{ s.start_date }} → {{ s.end_date or '?' }}{% endif %}</p>
+  </a>
+  {% else %}<p class="empty">No sprints yet.</p>{% endfor %}
+</section>
+<aside>
+  <details class="panel" open>
+    <summary>New sprint</summary>
+    <form method="post" action="{{ url_for('tracker.create_sprint', pid=project.id) }}" class="stack">
+      {{ csrf() }}
+      <label>Name <input name="name" required maxlength="120" placeholder="Sprint {{ project.sprints|length + 1 }}"></label>
+      <label>Goal <textarea name="goal" rows="2"></textarea></label>
+      <label>Start <input type="date" name="start_date"></label>
+      <label>End <input type="date" name="end_date"></label>
+      <button>Open sprint</button>
+    </form>
+  </details>
+</aside>
+</div>
+{% endblock %}

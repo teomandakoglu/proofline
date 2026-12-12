@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pill, prio with context %}
+{% block title %}Requirements · {{ project.name }}{% endblock %}
+{% block content %}
+<div class="head"><h1>Requirements</h1></div>
+<form method="get" class="filters">
+  <input name="q" value="{{ f.q }}" placeholder="Search title or FR-01">
+  <select name="epic"><option value="">All epics</option>{% for e in project.epics %}<option value="{{ e.id }}" {{ 'selected' if f.epic == e.id|string }}>{{ e.title }}</option>{% endfor %}</select>
+  <select name="status"><option value="">All statuses</option>{% for s in statuses %}<option value="{{ s }}" {{ 'selected' if f.status == s }}>{{ label(s) }}</option>{% endfor %}</select>
+  <select name="priority"><option value="">All priorities</option>{% for p in priorities %}<option value="{{ p }}" {{ 'selected' if f.priority == p }}>{{ p }}</option>{% endfor %}</select>
+  <select name="sprint"><option value="">Any sprint</option>{% for s in project.sprints %}<option value="{{ s.id }}" {{ 'selected' if f.sprint == s.id|string }}>{{ s.name }}</option>{% endfor %}</select>
+  <label class="check"><input type="checkbox" name="archived" value="1" {{ 'checked' if f.archived == '1' }}> archived</label>
+  <button>Filter</button>
+  <a class="link" href="{{ url_for('tracker.requirements', pid=project.id) }}">Reset</a>
+</form>
+<table class="table">
+  <thead><tr><th>Code</th><th>Requirement</th><th>Epic</th><th>Priority</th><th>Tests</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for r in items %}
+    <tr><td><code>{{ r.code }}</code></td><td><a href="{{ url_for('tracker.requirement', rid=r.id) }}">{{ r.title }}</a></td>
+      <td>{{ r.epic.title }}</td><td>{{ prio(r.priority) }}</td><td>{{ r.active_tests|length }}</td><td>{{ pill(r.status) }}</td></tr>
+  {% else %}
+    <tr><td colspan="6" class="empty">No requirements match.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

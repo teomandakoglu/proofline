@@ -1,0 +1,15 @@
+{% macro pill(status) -%}
+<span class="pill s-{{ status }}">{{ label(status) }}</span>
+{%- endmacro %}
+{% macro prio(p) -%}
+<span class="prio p-{{ p }}">{{ p }}</span>
+{%- endmacro %}
+{% macro csrf() -%}
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{%- endmacro %}
+{% macro priority_select(selected='medium') -%}
+<select name="priority">{% for p in ['critical','high','medium','low'] %}<option value="{{ p }}" {{ 'selected' if p == selected }}>{{ p }}</option>{% endfor %}</select>
+{%- endmacro %}
+{% macro post_button(action, text, cls='ghost') -%}
+<form method="post" action="{{ action }}" class="inline">{{ csrf() }}<button class="{{ cls }}">{{ text }}</button></form>
+{%- endmacro %}

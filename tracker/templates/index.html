@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf with context %}
+{% block title %}Projects{% endblock %}
+{% block content %}
+<div class="head">
+  <h1>{{ 'Archived projects' if archived else 'Projects' }}</h1>
+  <a class="link" href="{{ url_for('tracker.index', archived='0' if archived else '1') }}">{{ 'Show active' if archived else 'Show archived' }}</a>
+</div>
+{% if not archived %}
+<details class="panel" {{ 'open' if not projects }}>
+  <summary>New project</summary>
+  <form method="post" action="{{ url_for('tracker.create_project') }}" class="grid">
+    {{ csrf() }}
+    <label>Name <input name="name" required maxlength="120"></label>
+    <label class="wide">Description <textarea name="description" rows="2"></textarea></label>
+    <button>Create project</button>
+  </form>
+</details>
+{% endif %}
+<div class="cards">
+{% for p in projects %}
+  {% set reqs = p.requirements | rejectattr('archived') | list %}
+  <a class="card" href="{{ url_for('tracker.project', pid=p.id) }}">
+    <h2>{{ p.name }}</h2>
+    <p class="muted">{{ p.description or '—' }}</p>
+    <progress max="100" value="{{ ((reqs | selectattr('status','equalto','verified') | list | length) / (reqs|length) * 100) | round if reqs else 0 }}"></progress>
+    <p class="small">{{ reqs|length }} requirements · {{ p.test_cases|rejectattr('archived')|list|length }} tests · {{ p.sprints|length }} sprints</p>
+  </a>
+{% else %}
+  <p class="empty">No projects yet.</p>
+{% endfor %}
+</div>
+{% endblock %}

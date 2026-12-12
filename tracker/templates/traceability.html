@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pill with context %}
+{% block title %}Traceability · {{ project.name }}{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Traceability</h1><p class="muted">Epic → requirement → test case → step results → status</p></div></div>
+<table class="table trace">
+  <thead><tr><th>Epic</th><th>Requirement</th><th>Status</th><th>Test case</th><th>Steps (last run)</th><th>Result</th></tr></thead>
+  <tbody>
+  {% for epic in project.epics if not epic.archived %}
+    {% for r in epic.requirements if not r.archived %}
+      {% set tests = r.active_tests %}
+      {% for t in tests or [None] %}
+      <tr>
+        {% if loop.first %}<td rowspan="{{ tests|length or 1 }}">{{ epic.title }}</td>
+        <td rowspan="{{ tests|length or 1 }}"><a href="{{ url_for('tracker.requirement', rid=r.id) }}"><code>{{ r.code }}</code> {{ r.title }}</a></td>
+        <td rowspan="{{ tests|length or 1 }}">{{ pill(r.status) }}</td>{% endif %}
+        {% if t %}
+        <td><a href="{{ url_for('tracker.test_case', tid=t.id) }}">{{ t.title }}</a></td>
+        <td>{% for s in t.steps %}{% set sr = t.last_run.result_for(s) if t.last_run else None %}<i class="dot s-{{ sr.result if sr else 'not_run' }}" title="Step {{ loop.index }}: {{ label(sr.result if sr else 'not_run') }}"></i>{% endfor %}</td>
+        <td>{{ pill(t.status) }}</td>
+        {% else %}<td colspan="3" class="muted">no test case</td>{% endif %}
+      </tr>
+      {% endfor %}
+    {% endfor %}
+  {% else %}<tr><td colspan="6" class="empty">No epics yet.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}

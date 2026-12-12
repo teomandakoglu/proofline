@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pill, csrf, post_button with context %}
+{% block title %}{{ test.title }}{% endblock %}
+{% block content %}
+<div class="head">
+  <div>
+    <p class="crumb">Test case #{{ test.id }} · {% for r in test.requirements %}<a href="{{ url_for('tracker.requirement', rid=r.id) }}"><code>{{ r.code }}</code></a> {% endfor %}</p>
+    <h1>{{ test.title }} {% if test.archived %}<span class="tag">archived</span>{% endif %}</h1>
+  </div>
+  <div class="actions">
+    <div class="big-status">{{ pill(test.status) }}</div>
+    <a class="btn" href="{{ url_for('tracker.run_form', tid=test.id) }}">Run this test</a>
+  </div>
+</div>
+<div class="cols">
+<section>
+  {% if test.preconditions %}<p><b>Preconditions:</b> {{ test.preconditions }}</p>{% endif %}
+  <h2>Steps</h2>
+  <ol class="steps">
+  {% for s in test.steps %}
+    <li>
+      <div class="step-body"><b>{{ s.action }}</b>{% if s.expected %}<span class="muted">Expected: {{ s.expected }}</span>{% endif %}</div>
+      <div class="step-tools">
+        {% if not loop.first %}<form method="post" action="{{ url_for('tracker.move_step', sid=s.id) }}" class="inline">{{ csrf() }}<input type="hidden" name="direction" value="up"><button class="ghost" title="Move up" aria-label="Move up">↑</button></form>{% endif %}
+        {% if not loop.last %}<form method="post" action="{{ url_for('tracker.move_step', sid=s.id) }}" class="inline">{{ csrf() }}<input type="hidden" name="direction" value="down"><button class="ghost" title="Move down" aria-label="Move down">↓</button></form>{% endif %}
+        <details class="mini"><summary>Edit</summary>
+          <form method="post" action="{{ url_for('tracker.edit_step', sid=s.id) }}" class="stack">
+            {{ csrf() }}
+            <label>Action <textarea name="action" rows="2" required>{{ s.action }}</textarea></label>
+            <label>Expected result <textarea name="expected" rows="2">{{ s.expected }}</textarea></label>
+            <button>Save step</button>
+          </form>
+          {{ post_button(url_for('tracker.delete_step', sid=s.id), 'Delete step', 'danger') }}
+        </details>
+      </div>
+    </li>
+  {% else %}<li class="empty">No steps yet. A test needs at least one step to pass.</li>{% endfor %}
+  </ol>
+  <form method="post" action="{{ url_for('tracker.add_step', tid=test.id) }}" class="grid addstep">
+    {{ csrf() }}
+    <label>New step <input name="action" required placeholder="What the tester does"></label>
+    <label>Expected <input name="expected" placeholder="What should happen"></label>
+    <button>Add step</button>
+  </form>
+
+  <h2>History</h2>
+  <table class="table">
+    <thead><tr><th>Run</th><th>Sprint</th><th>By</th><th>When</th><th>Result</th></tr></thead>
+    <tbody>
+    {% for run in test.runs %}
+      <tr class="run-row"><td><a href="{{ url_for('tracker.run_detail', run_id=run.id) }}">#{{ run.id }}</a></td><td>{{ run.sprint.name if run.sprint else '—' }}</td>
+        <td>{{ run.executed_by or '—' }}</td><td>{{ run.created_at.strftime('%Y-%m-%d %H:%M') }}</td><td>{{ pill(run.status) }}</td></tr>
+    {% else %}<tr><td colspan="5" class="empty">Never run.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+<aside>
+  <details class="panel">
+    <summary>Edit test case</summary>
+    <form method="post" action="{{ url_for('tracker.edit_test', tid=test.id) }}" class="stack">
+      {{ csrf() }}
+      <label>Title <input name="title" value="{{ test.title }}" required maxlength="200"></label>
+      <label>Preconditions <textarea name="preconditions" rows="2">{{ test.preconditions }}</textarea></label>
+      <fieldset><legend>Tests these requirements</legend>
+        {% for r in project.requirements if not r.archived %}
+        <label class="check"><input type="checkbox" name="requirement_ids" value="{{ r.id }}" {{ 'checked' if r in test.requirements }}> <code>{{ r.code }}</code> {{ r.title }}</label>
+        {% endfor %}
+      </fieldset>
+      <button>Save</button>
+    </form>
+  </details>
+  <section class="panel">
+    {{ post_button(url_for('tracker.copy_test', tid=test.id), 'Copy this test case') }}
+    {{ post_button(url_for('tracker.archive_test', tid=test.id), 'Restore' if test.archived else 'Archive test case') }}
+  </section>
+</aside>
+</div>
+{% endblock %}

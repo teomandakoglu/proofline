@@ -1,0 +1,41 @@
+# The same stages as pipeline.sh, on GitHub Actions. The image is built only when the gate is green.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements.txt -r requirements-dev.txt
+      - name: Lint
+        run: ./pipeline.sh lint
+      - name: Test (coverage gate 80%)
+        run: ./pipeline.sh test
+      - name: SAST (bandit)
+        run: ./pipeline.sh sast
+      - name: Secret scan
+        run: ./pipeline.sh secrets
+      - name: Dependency scan
+        run: ./pipeline.sh deps
+      - name: Dockerfile rules
+        run: ./pipeline.sh docker
+
+  build:
+    needs: quality
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image (runs the tests again inside the build)
+        run: docker build -t izlek:${{ github.sha }} .

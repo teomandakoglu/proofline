@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf with context %}
+{% block title %}{{ sprint.name }}{% endblock %}
+{% block content %}
+<div class="head">
+  <div>
+    <p class="crumb">Sprint{% if sprint.start_date %} · {{ sprint.start_date }} → {{ sprint.end_date or '?' }}{% endif %}</p>
+    <h1>{{ sprint.name }} <span class="tag t-{{ sprint.state }}">{{ sprint.state }}</span></h1>
+    {% if sprint.goal %}<p class="muted">{{ sprint.goal }}</p>{% endif %}
+  </div>
+  <form method="post" action="{{ url_for('tracker.sprint_state', sid=sprint.id) }}" class="inline states">
+    {{ csrf() }}
+    {% for s in states %}<button name="state" value="{{ s }}" class="{{ 'on' if s == sprint.state else 'ghost' }}">{{ s }}</button>{% endfor %}
+  </form>
+</div>
+
+<div id="board" data-live-src="{{ url_for('tracker.sprint_board', sid=sprint.id) }}" data-live="board">
+{% include "_board.html" %}
+</div>
+<p class="small muted live-note">The board updates by itself every few seconds when QA saves a result.</p>
+
+<div class="cols">
+<section>
+  <div data-live="sprint-table">{% include "_sprint_table.html" %}</div>
+</section>
+<aside>
+  <details class="panel" open>
+    <summary>Add requirements</summary>
+    <form method="post" action="{{ url_for('tracker.add_to_sprint', sid=sprint.id) }}" class="stack">
+      {{ csrf() }}
+      {% for r in candidates %}
+      <label class="check"><input type="checkbox" name="requirement_id" value="{{ r.id }}"> <code>{{ r.code }}</code> {{ r.title }}</label>
+      {% else %}<p class="muted">Every requirement is already in this sprint.</p>{% endfor %}
+      {% if candidates %}<button>Add to sprint</button>{% endif %}
+    </form>
+  </details>
+  <details class="panel">
+    <summary>Edit sprint</summary>
+    <form method="post" action="{{ url_for('tracker.edit_sprint', sid=sprint.id) }}" class="stack">
+      {{ csrf() }}
+      <label>Name <input name="name" value="{{ sprint.name }}" required></label>
+      <label>Goal <textarea name="goal" rows="2">{{ sprint.goal }}</textarea></label>
+      <label>Start <input type="date" name="start_date" value="{{ sprint.start_date or '' }}"></label>
+      <label>End <input type="date" name="end_date" value="{{ sprint.end_date or '' }}"></label>
+      <button>Save</button>
+    </form>
+  </details>
+</aside>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='board.js') }}" defer></script>{% endblock %}

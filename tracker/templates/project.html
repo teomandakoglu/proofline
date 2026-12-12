@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pill, prio, csrf, priority_select, post_button with context %}
+{% block title %}{{ project.name }}{% endblock %}
+{% block content %}
+{% set reqs = project.requirements | rejectattr('archived') | list %}
+<div class="head">
+  <div>
+    <h1>{{ project.name }} {% if project.archived %}<span class="tag">archived</span>{% endif %}</h1>
+    <p class="muted">{{ project.description }}</p>
+  </div>
+  <div class="actions">
+    {{ post_button(url_for('tracker.archive_project', pid=project.id), 'Restore' if project.archived else 'Archive') }}
+  </div>
+</div>
+
+<section class="stats">
+  {% for s in ['verified','failed','waiting','no_tests'] %}
+  <a class="stat s-{{ s }}" href="{{ url_for('tracker.requirements', pid=project.id, status=s) }}">
+    <b>{{ reqs | selectattr('status','equalto',s) | list | length }}</b><span>{{ label(s) }}</span>
+  </a>
+  {% endfor %}
+</section>
+
+<div class="cols">
+<section>
+  <h2>Epics and requirements</h2>
+  {% for epic in project.epics %}
+  <article class="epic {{ 'is-archived' if epic.archived }}">
+    <header>
+      <h3>{{ epic.title }}</h3> {{ prio(epic.priority) }} {% if epic.archived %}<span class="tag">archived</span>{% endif %}
+      <details class="mini"><summary>Edit</summary>
+        <form method="post" action="{{ url_for('tracker.edit_epic', eid=epic.id) }}" class="grid">
+          {{ csrf() }}
+          <label>Title <input name="title" value="{{ epic.title }}" required></label>
+          <label>Priority {{ priority_select(epic.priority) }}</label>
+          <label class="wide">Description <textarea name="description" rows="2">{{ epic.description }}</textarea></label>
+          <button>Save</button>
+        </form>
+        {{ post_button(url_for('tracker.archive_epic', eid=epic.id), 'Restore epic' if epic.archived else 'Archive epic') }}
+      </details>
+    </header>
+    {% if epic.description %}<p class="muted">{{ epic.description }}</p>{% endif %}
+    <ul class="rows">
+      {% for r in epic.requirements if not r.archived %}
+      <li><a href="{{ url_for('tracker.requirement', rid=r.id) }}"><code>{{ r.code }}</code> {{ r.title }}</a> {{ prio(r.priority) }} {{ pill(r.status) }}</li>
+      {% else %}<li class="muted">No requirements yet.</li>{% endfor %}
+    </ul>
+  </article>
+  {% else %}
+  <p class="empty">Start with an epic: a big goal of the product, like “Checkout”.</p>
+  {% endfor %}
+</section>
+
+<aside>
+  <details class="panel" {{ 'open' if not project.epics }}>
+    <summary>New epic</summary>
+    <form method="post" action="{{ url_for('tracker.create_epic', pid=project.id) }}" class="stack">
+      {{ csrf() }}
+      <label>Title <input name="title" required maxlength="200"></label>
+      <label>Priority {{ priority_select('high') }}</label>
+      <label>Description <textarea name="description" rows="2"></textarea></label>
+      <button>Add epic</button>
+    </form>
+  </details>
+  {% if project.epics %}
+  <details class="panel" open>
+    <summary>New requirement</summary>
+    <form method="post" action="{{ url_for('tracker.create_requirement', pid=project.id) }}" class="stack">
+      {{ csrf() }}
+      <label>Epic <select name="epic_id">{% for e in project.epics if not e.archived %}<option value="{{ e.id }}">{{ e.title }}</option>{% endfor %}</select></label>
+      <label>Title <input name="title" required maxlength="200"></label>
+      <label>Description <textarea name="description" rows="2"></textarea></label>
+      <label>Acceptance criteria <small>(one per line)</small><textarea name="acceptance_criteria" rows="3"></textarea></label>
+      <label>Priority {{ priority_select() }}</label>
+      <button>Add requirement</button>
+    </form>
+  </details>
+  {% endif %}
+  <section class="panel">
+    <h2>Sprints</h2>
+    {% for s in project.sprints %}
+      <a class="sprintline" href="{{ url_for('tracker.sprint', sid=s.id) }}">
+        <span>{{ s.name }} <span class="tag t-{{ s.state }}">{{ s.state }}</span></span>
+        <progress max="100" value="{{ s.summary.progress }}"></progress>
+      </a>
+    {% else %}<p class="muted">No sprints yet. <a href="{{ url_for('tracker.sprints', pid=project.id) }}">Open one</a>.</p>{% endfor %}
+  </section>
+  <details class="panel">
+    <summary>Edit project</summary>
+    <form method="post" action="{{ url_for('tracker.edit_project', pid=project.id) }}" class="stack">
+      {{ csrf() }}
+      <label>Name <input name="name" value="{{ project.name }}" required></label>
+      <label>Description <textarea name="description" rows="2">{{ project.description }}</textarea></label>
+      <button>Save</button>
+    </form>
+  </details>
+</aside>
+</div>
+{% endblock %}

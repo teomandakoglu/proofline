@@ -1,0 +1,16 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.db
+.env
+.env.*
+!.env.example
+.local.env
+.DS_Store
+*.zip
+.claude/
