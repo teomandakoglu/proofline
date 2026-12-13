@@ -1,4 +1,4 @@
-# İzlek: a tracker for requirements, sprints and tests
+# Proofline: a tracker for requirements, sprints and tests
 
 CENG413 Software Quality Standards, term project. One web app where a team writes requirements,
 links test cases to them, plans sprints and runs the tests. When QA saves a result, the requirement,
@@ -8,17 +8,23 @@ Traceability: **epic → requirement → test case → step → result**.
 
 ## Roles and flow
 
-| Role | Does |
-|---|---|
-| Manager / PM | creates the project, enters epics, opens sprints and puts requirements in them |
-| Business analyst | writes functional requirements under epics, with acceptance criteria |
-| QA analyst | writes test cases linked to requirements, with ordered steps; runs them and saves results with evidence |
+Everyone logs in. Each person has one role per project, and the app enforces it (403 otherwise,
+in the JSON API too). The table is in `tracker/permissions.py` and on the project's Members page.
+
+| Role | Does | Cannot |
+|---|---|---|
+| Manager / PM | creates the project, epics, sprints and members; may do everything | – |
+| Business analyst | writes and deletes requirements with their acceptance criteria | write or run tests, plan sprints |
+| QA analyst | writes test cases with ordered steps; runs them and saves results with evidence files | change or delete requirements |
 
 Status rules (`tracker/status.py`, unit-tested in `tests/test_status.py`):
 
 - a run: any step failed → **failed**; all steps passed → **passed**; otherwise **not run**
 - a requirement: no tests → **no tests**; any test failed → **failed**; all passed → **verified**; else **waiting for tests**
 - a sprint: counts of each requirement status and the % verified
+- an acceptance criterion: the same rule as a requirement, over the test steps that check it
+- release readiness: a critical or high requirement that is not verified **blocks** the sprint;
+  medium/low ones and criteria that no step checks are **warnings**
 
 ## Features (FR-01 … FR-24)
 
@@ -31,6 +37,16 @@ Status rules (`tracker/status.py`, unit-tested in `tests/test_status.py`):
 | Execution and live status | step results with actual result and evidence, derived status, live sprint board, history (FR-18–24) | `/tests/<id>/run`, `/runs/<id>`, `/sprints/<id>` |
 | Traceability | the whole chain in one table | `/projects/<id>/traceability` |
 
+Optional bonuses (all three) and what makes Proofline different:
+
+| Feature | What it does | Where |
+|---|---|---|
+| Login, roles, permissions | accounts with scrypt-hashed passwords, lockout after 5 wrong passwords, PM / analyst / QA per project, member management | `/login`, `/projects/<id>/members` |
+| Evidence files | screenshots, PDFs or logs on a failed step; type checked from the file's bytes, 2 MB each, served with a sandbox CSP | run form, `/runs/<id>` |
+| AI suggestions | Claude suggests a requirement's priority, drafts test cases from the acceptance criteria, writes a sprint summary; a person accepts or ignores each one | requirement and sprint pages |
+| Criterion coverage | each acceptance criterion shows which test steps check it; uncovered criteria are listed as gaps | requirement and project pages |
+| Release gate | a sprint with blockers closes only with a written reason, which is kept | sprint page |
+
 JSON API (used by the tests, handy for checks): `/api/projects/<id>/status`, `/api/tests/<id>`,
 `/api/sprints/<id>/board`. Health: `/healthz` (process up) and `/readyz` (database answers).
 
@@ -41,10 +57,16 @@ one small script (`tracker/static/board.js`) that refreshes the sprint board eve
 
 - **Stateless:** no files, no in-memory state; all data is in PostgreSQL. Any number of copies can run.
 - **Config from the environment only:** `DATABASE_URL`, `SECRET_KEY`, `PORT` (default 8080),
-  `WEB_CONCURRENCY` (default 2). See `.env.example`.
-- **Security:** CSRF token on every form, security headers (CSP without inline scripts,
-  `X-Frame-Options: DENY`, `nosniff`), input length and choice checks, 1 MB request limit,
-  ORM queries only (no SQL strings built from input).
+  `WEB_CONCURRENCY` (default 2), `COOKIE_SECURE=1` behind HTTPS, and optionally
+  `ANTHROPIC_API_KEY` / `ANTHROPIC_BASE_URL` / `AI_MODEL` for the AI suggestions. See `.env.example`.
+- **Security:** login on every page (health checks excepted), role check on every route,
+  CSRF token on every form, security headers (CSP without inline scripts,
+  `X-Frame-Options: DENY`, `nosniff`), input length and choice checks, 8 MB request limit,
+  ORM queries only (no SQL strings built from input). Uploaded files are recognised by their bytes,
+  never by name; HTML and SVG are refused.
+- **AI safely:** off without a key; user text goes to the model as data inside tags; the answer must
+  match a JSON schema; nothing is saved until a person clicks Accept, and accepted test drafts
+  record who accepted them.
 - **Graceful stop:** on SIGTERM gunicorn finishes running requests for up to 20 seconds.
 - **Container:** multi-stage Dockerfile, base image pinned by version and digest, the tests run
   inside the build (a failing test means no image), runs as non-root user 10001, `HEALTHCHECK`
@@ -57,6 +79,7 @@ one small script (`tracker/static/board.js`) that refreshes the sprint board eve
 ```bash
 cp .env.example .env        # then put long random values in .env (never commit it)
 docker compose up -d --build --wait
+docker compose exec app flask --app wsgi seed-demo   # optional demo data (needs DEMO_PASSWORD in .env)
 open http://localhost:8080
 docker compose down          # add -v to also delete the database volume
 ```
@@ -72,7 +95,7 @@ flask --app wsgi run --port 8080
 ### Tests and the pipeline
 
 ```bash
-python -m pytest --cov=tracker          # 44 tests: status rules + every feature over HTTP
+python -m pytest --cov=tracker          # 97 tests: rules, every feature over HTTP, bonuses, AI (mocked)
 ./pipeline.sh                           # lint, test (coverage ≥ 80%), sast, secrets, deps, docker
 ./pipeline.sh lint test                 # only some stages
 ```
@@ -92,21 +115,30 @@ they pass.
 
 ## Demo (5 minutes)
 
-1. Create a project and an epic with a priority.
-2. Write a requirement with acceptance criteria → it shows **No tests**.
-3. Write a test case linked to it, add three steps → **Waiting for tests**.
-4. Open a sprint, add the requirement, set it **active**. Keep the sprint page open.
-5. In a second tab run the test: pass step 1, **fail step 2** with an actual result and evidence.
-6. Back on the sprint page, without reloading: the requirement moves to **Failed**.
-7. Fix and run again with all steps passed → **Verified**, progress goes up.
-8. Show the history on the requirement page and the traceability table.
+`seed-demo` creates **Encore**, a concert hall's ticket sales app, with users `deniz` (PM),
+`elif` (analyst) and `mert` (QA); the password is `DEMO_PASSWORD` from `.env`.
+
+1. As `deniz`: the project page (status counts, criterion coverage, coverage gaps) and the
+   Sprint 2 board: **Not ready to release**, 3 blockers.
+2. As `elif`: write a requirement with acceptance criteria → **No tests**. Try to run a test: 403.
+3. As `mert`: write a test case for it, tick which criterion each step checks → **Waiting for tests**.
+4. Keep the sprint board open in a second window. Run the test: pass step 1, **fail step 2** with an
+   actual result and a screenshot → the board moves the requirement to **Failed** without a reload.
+5. Run again with all steps passed → **Verified**, the criteria turn green, progress goes up.
+6. As `deniz`: try to close Sprint 2 → refused with the blockers; close it with a reason → the reason is kept.
+7. Show the history, an evidence file, the traceability table and the Members page.
 
 ## Project layout
 
 ```
 tracker/__init__.py   app factory, config, CSRF, security headers, /healthz, /readyz
-tracker/status.py     the status rules (pure functions)
+tracker/status.py     the status rules (pure functions): run, requirement, criterion, readiness
+tracker/permissions.py who may do what (PM / analyst / QA)
 tracker/models.py     database tables (SQLAlchemy)
+tracker/auth.py       register, login, logout, lockout, members
+tracker/files.py      evidence uploads and downloads
+tracker/ai.py         AI suggestions (Claude), off without a key
+tracker/seed.py       `flask seed-demo`: the Encore demo data
 tracker/views.py      pages, forms and the JSON API
 tracker/templates/    HTML
 tests/                unit and HTTP tests

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} · Proofline</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+</head>
+<body class="auth-page">
+<main class="auth-box">
+  <div class="brand big">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18 L9 6 L14 14 L20 4"/><circle cx="4" cy="18" r="2"/><circle cx="20" cy="4" r="2"/></svg>
+    Proofline
+  </div>
+  <p class="muted">Requirements → tests → results, traced.</p>
+  {% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

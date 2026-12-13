@@ -5,10 +5,10 @@
   <div><p class="crumb">Test run</p><h1>{{ test.title }}</h1>
   {% if test.preconditions %}<p class="muted">Preconditions: {{ test.preconditions }}</p>{% endif %}</div>
 </div>
-<form method="post" action="{{ url_for('tracker.save_run', tid=test.id) }}" class="run">
+<form method="post" action="{{ url_for('tracker.save_run', tid=test.id) }}" class="run" enctype="multipart/form-data">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <div class="grid">
-    <label>Tester <input name="executed_by" maxlength="80" placeholder="Your name"></label>
+    <p class="small muted tester">Tester: <b>{{ current_user.display_name }}</b></p>
     <label>Sprint <select name="sprint_id"><option value="">No sprint</option>{% for s in sprints %}<option value="{{ s.id }}" {{ 'selected' if s.id == sprint_id }}>{{ s.name }}</option>{% endfor %}</select></label>
   </div>
   <ol class="steps run-steps">
@@ -25,6 +25,8 @@
         <label>Actual result <input name="actual_{{ s.id }}"></label>
         <label>Evidence <small>(link or note)</small><input name="evidence_{{ s.id }}" maxlength="1000"></label>
       </div>
+      <label class="file">Evidence files <small>(screenshot, PDF or log · up to 3 files, 2 MB each)</small>
+        <input type="file" name="file_{{ s.id }}" multiple accept="image/png,image/jpeg,image/gif,image/webp,application/pdf,text/plain"></label>
     </li>
   {% else %}<li class="empty">This test has no steps. Add steps before running it.</li>{% endfor %}
   </ol>

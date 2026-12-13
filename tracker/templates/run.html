@@ -14,7 +14,13 @@
   <tbody>
   {% for s in run.test_case.steps %}{% set r = run.result_for(s) %}
     <tr><td>{{ loop.index }}</td><td>{{ s.action }}</td><td>{{ s.expected }}</td><td>{{ r.actual if r else '' }}</td>
-      <td>{{ r.evidence if r else '' }}</td><td>{{ pill(r.result if r else 'not_run') }}</td></tr>
+      <td>{{ r.evidence if r else '' }}
+        {% if r and r.attachments %}<div class="files">{% for a in r.attachments %}
+          <a href="{{ url_for('files.download', aid=a.id) }}" class="file-chip" {% if not a.is_image %}download{% endif %}>
+            {% if a.is_image %}<img src="{{ url_for('files.download', aid=a.id) }}" alt="{{ a.filename }}" loading="lazy">{% endif %}
+            <span>{{ a.filename }} · {% if a.size < 1024 %}{{ a.size }} B{% else %}{{ (a.size / 1024)|round|int }} KB{% endif %}</span></a>
+        {% endfor %}</div>{% endif %}
+      </td><td>{{ pill(r.result if r else 'not_run') }}</td></tr>
   {% endfor %}
   </tbody>
 </table>

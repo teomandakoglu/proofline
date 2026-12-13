@@ -2,12 +2,15 @@
 import logging
 import os
 import secrets
+from datetime import timedelta
 
-from flask import Flask, abort, g, request, session
+from flask import Flask, abort, g, render_template, request, session
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
+from werkzeug.exceptions import HTTPException
 
+from tracker import ai
 from tracker import status as st
 from tracker.models import Base
 
@@ -45,7 +48,10 @@ def create_app(config: dict | None = None) -> Flask:
         CSRF_ENABLED=True,
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
-        MAX_CONTENT_LENGTH=1024 * 1024,
+        # Behind HTTPS (VibeHub) set COOKIE_SECURE=1 so the login cookie is never sent over plain HTTP.
+        SESSION_COOKIE_SECURE=os.environ.get("COOKIE_SECURE", "0") == "1",
+        PERMANENT_SESSION_LIFETIME=timedelta(hours=8),
+        MAX_CONTENT_LENGTH=8 * 1024 * 1024,  # a run with a few evidence files; each file max 2 MB
     )
     app.config.update(config)
 
@@ -75,7 +81,15 @@ def create_app(config: dict | None = None) -> Flask:
                 session["csrf_token"] = secrets.token_urlsafe(32)
             return session["csrf_token"]
 
-        return {"csrf_token": csrf_token, "label": lambda s: st.LABELS.get(s, s)}
+        return {"csrf_token": csrf_token, "label": lambda s: st.LABELS.get(s, s), "ai_enabled": ai.enabled()}
+
+    @app.errorhandler(HTTPException)
+    def http_error(err):
+        """JSON for the API, a short page for people. Never a stack trace."""
+        message = err.description if err.code != 404 else "Not found."
+        if request.path.startswith("/api/"):
+            return {"error": message, "status": err.code}, err.code
+        return render_template("error.html", code=err.code, name=err.name, message=message), err.code
 
     @app.after_request
     def security_headers(response):
@@ -102,9 +116,13 @@ def create_app(config: dict | None = None) -> Flask:
             return {"status": "not ready", "error": "database unavailable"}, 503
         return {"status": "ready"}
 
-    from tracker.views import bp
+    from tracker import auth, files, seed, views
 
-    app.register_blueprint(bp)
+    app.cli.add_command(seed.seed_demo)
+
+    app.register_blueprint(auth.bp)
+    app.register_blueprint(views.bp)
+    app.register_blueprint(files.bp)
     return app
 
 

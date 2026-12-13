@@ -57,3 +57,36 @@ def sprint_summary(requirement_statuses: Iterable[str]) -> dict:
     total = len(statuses)
     progress = round(100 * counts[VERIFIED] / total) if total else 0
     return {"total": total, "counts": counts, "progress": progress}
+
+
+# --- acceptance criteria ---------------------------------------------------------------------
+
+def criterion_status(step_results: Iterable[str]) -> str:
+    """Status of one acceptance criterion from the latest result of every step that checks it.
+
+    Same rule as a requirement, one level deeper: no step checks it -> no tests (a coverage gap);
+    any failed -> failed; all passed -> verified; otherwise waiting.
+    """
+    return requirement_status(step_results)
+
+
+# --- release readiness -----------------------------------------------------------------------
+
+BLOCKING_PRIORITIES = ("critical", "high")
+
+
+def readiness(requirements: Iterable[tuple[str, str, str, int]]) -> dict:
+    """Can a sprint be released? One tuple per requirement: (code, priority, status, uncovered criteria).
+
+    blockers: a critical or high requirement that is not verified.
+    warnings: a medium or low requirement that is not verified, or any criterion no step checks
+              (not repeated for a requirement that has no tests at all: that is already said).
+    """
+    blockers, warnings = [], []
+    for code, priority, status, uncovered in requirements:
+        if status != VERIFIED:
+            text = f"{code} ({priority}): {LABELS[status].lower()}"
+            (blockers if priority in BLOCKING_PRIORITIES else warnings).append(text)
+        if uncovered and status != NO_TESTS:
+            warnings.append(f"{code}: {uncovered} acceptance criteri{'on' if uncovered == 1 else 'a'} not covered")
+    return {"ready": not blockers, "blockers": blockers, "warnings": warnings}

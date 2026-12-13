@@ -38,4 +38,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build image (runs the tests again inside the build)
-        run: docker build -t izlek:${{ github.sha }} .
+        run: docker build -t proofline:${{ github.sha }} .

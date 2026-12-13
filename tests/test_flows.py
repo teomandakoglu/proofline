@@ -1,4 +1,5 @@
 """End-to-end flows through the HTTP routes, one or more tests per required feature (FR-01 .. FR-24)."""
+from conftest import PASSWORD
 
 
 def status_of(client, pid):
@@ -301,8 +302,9 @@ def test_forms_without_token_are_refused():
 
     app = create_app({"DATABASE_URL": "sqlite://", "TESTING": True})
     client = app.test_client()
-    assert client.post("/projects", data={"name": "X"}).status_code == 400
-    page = client.get("/").data.decode()
+    form = {"username": "pam", "display_name": "Pam", "password": PASSWORD, "password2": PASSWORD}
+    assert client.post("/register", data=form).status_code == 400  # no token
+    page = client.get("/register").data.decode()
     token = page.split('name="csrf_token" value="', 1)[1].split('"', 1)[0]
-    assert client.post("/projects", data={"name": "X", "csrf_token": token}).status_code == 302
+    assert client.post("/register", data={**form, "csrf_token": token}).status_code == 302
     app.extensions["db_engine"].dispose()

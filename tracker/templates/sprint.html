@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import csrf with context %}
+{% from "_macros.html" import csrf, post_button with context %}
 {% block title %}{{ sprint.name }}{% endblock %}
 {% block content %}
 <div class="head">
@@ -7,11 +7,15 @@
     <p class="crumb">Sprint{% if sprint.start_date %} · {{ sprint.start_date }} → {{ sprint.end_date or '?' }}{% endif %}</p>
     <h1>{{ sprint.name }} <span class="tag t-{{ sprint.state }}">{{ sprint.state }}</span></h1>
     {% if sprint.goal %}<p class="muted">{{ sprint.goal }}</p>{% endif %}
+    {% if sprint.state == 'closed' and sprint.close_note %}<p class="close-note"><b>Closed with open blockers.</b> Reason: {{ sprint.close_note }}</p>{% endif %}
   </div>
+  {% if allowed(project, 'sprint.write') %}
   <form method="post" action="{{ url_for('tracker.sprint_state', sid=sprint.id) }}" class="inline states">
     {{ csrf() }}
-    {% for s in states %}<button name="state" value="{{ s }}" class="{{ 'on' if s == sprint.state else 'ghost' }}">{{ s }}</button>{% endfor %}
+    {% for s in ['planned', 'active'] %}<button name="state" value="{{ s }}" class="{{ 'on' if s == sprint.state else 'ghost' }}">{{ s }}</button>{% endfor %}
+    {% if sprint.state == 'closed' %}<button class="on" disabled>closed</button>{% endif %}
   </form>
+  {% endif %}
 </div>
 
 <div id="board" data-live-src="{{ url_for('tracker.sprint_board', sid=sprint.id) }}" data-live="board">
@@ -24,6 +28,29 @@
   <div data-live="sprint-table">{% include "_sprint_table.html" %}</div>
 </section>
 <aside>
+  {% if ai_error %}<section class="panel ai-box error-box" role="alert"><h2>AI</h2><p>{{ ai_error }}</p></section>{% endif %}
+  {% if ai_summary %}<section class="panel ai-box"><h2>AI summary <span class="small muted">· check it before you use it</span></h2><p class="small">{{ ai_summary }}</p></section>
+  {% elif ai_enabled %}<section class="panel ai-box">{{ post_button(url_for('tracker.ai_summary', sid=sprint.id), 'Summarise this sprint with AI', 'ghost') }}</section>{% endif %}
+{% if allowed(project, 'sprint.write') %}
+  {% if sprint.state != 'closed' %}
+  <section class="panel">
+    <h2>Close the sprint</h2>
+    {% if sprint.readiness.ready %}
+      <p class="small muted">No blockers: every critical and high requirement is verified.</p>
+      <form method="post" action="{{ url_for('tracker.sprint_state', sid=sprint.id) }}" class="stack">
+        {{ csrf() }}<input type="hidden" name="state" value="closed">
+        <button>Close sprint</button>
+      </form>
+    {% else %}
+      <p class="small">Release gate: {{ sprint.readiness.blockers|length }} blocker{{ 's' if sprint.readiness.blockers|length != 1 }}. Fix them, or close with a reason that will be kept.</p>
+      <form method="post" action="{{ url_for('tracker.sprint_state', sid=sprint.id) }}" class="stack">
+        {{ csrf() }}<input type="hidden" name="state" value="closed">
+        <label>Reason <textarea name="close_note" rows="2" required maxlength="1000" placeholder="e.g. FR-03 moves to Sprint 2, agreed with the customer">{{ ai_summary or '' }}</textarea></label>
+        <button class="danger">Close with open blockers</button>
+      </form>
+    {% endif %}
+  </section>
+  {% endif %}
   <details class="panel" open>
     <summary>Add requirements</summary>
     <form method="post" action="{{ url_for('tracker.add_to_sprint', sid=sprint.id) }}" class="stack">
@@ -45,6 +72,7 @@
       <button>Save</button>
     </form>
   </details>
+{% endif %}
 </aside>
 </div>
 {% endblock %}

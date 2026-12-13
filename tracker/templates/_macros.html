@@ -13,3 +13,14 @@
 {% macro post_button(action, text, cls='ghost') -%}
 <form method="post" action="{{ action }}" class="inline">{{ csrf() }}<button class="{{ cls }}">{{ text }}</button></form>
 {%- endmacro %}
+
+{% macro criteria_picker(test, selected=[]) -%}
+{% set reqs = test.requirements | selectattr('criteria') | list %}
+{% if reqs %}
+<fieldset class="criteria-pick"><legend>Checks these acceptance criteria</legend>
+  {% for r in reqs %}{% for c in r.criteria %}
+  <label class="check"><input type="checkbox" name="criterion_ids" value="{{ c.id }}" {{ 'checked' if c in selected }}> <code>{{ r.code }}.{{ c.position }}</code> {{ c.text }}</label>
+  {% endfor %}{% endfor %}
+</fieldset>
+{% endif %}
+{%- endmacro %}

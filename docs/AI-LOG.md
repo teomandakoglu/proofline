@@ -16,3 +16,11 @@ which is git-ignored).
 | 2026-12-12 | Example settings | `.env.example` | A comment showing the URL format looked like a password to the secret scan. Reworded; the scan now passes. |
 | 2026-12-12 | Docker and compose | `Dockerfile`, `compose.yaml`, `gunicorn.conf.py` | gunicorn 27 tries to create a control socket in the home folder, which fails on a read-only container. Seen in the logs; turned off with `control_socket_disable`. |
 | 2026-12-12 | Checking the live board in a browser | `_live.html`, `board.js` | In the first version only the board was live: the table under it still showed the old status. Found while running the demo; now both refresh together. |
+| 2026-12-13 | Bonus 1: login, roles and permissions | `tracker/auth.py`, `tracker/permissions.py`, `tests/test_bonus.py` | It first checked the member role by overriding `__init__`; replaced by SQLAlchemy `@validates`, which also checks later changes. The error page had a `javascript:` back link that our own CSP blocks; found in review, now a normal link. |
+| 2026-12-13 | Bonus 2: evidence files | `tracker/files.py`, run form and run page | – (a mutation check: letting HTML through the type check made a test fail, as it should) |
+| 2026-12-13 | Acceptance-criterion coverage and the release gate | `models.py`, `status.py`, `tests/test_rules.py` | Its first readiness text read "FR-03 (low) is no tests"; reworded. Later it warned twice for a requirement with no tests ("no tests" and "criterion not covered"); seen on the demo board, the second warning is now skipped. |
+| 2026-12-13 | Bonus 3: AI suggestions | `tracker/ai.py`, `tests/test_ai.py` | Accepting a draft first added steps before the test case was in the database session (SQLAlchemy warning in the test run); fixed by adding it first. Tests use a fake client, so no key and no cost. |
+| 2026-12-13 | Demo data | `tracker/seed.py`, `tests/test_seed.py` | The command ran outside the Flask app context in the CLI test; fixed with `with_appcontext`. |
+| 2026-12-13 | Pipeline after the bonuses | test files | The secret scan flagged test passwords written in three places; they now come from one test constant marked for the scanner. |
+| 2026-12-13 | Browser check of the new pages | `run.html` | A 300-byte log file showed as "0 KB"; small files now show bytes. |
+

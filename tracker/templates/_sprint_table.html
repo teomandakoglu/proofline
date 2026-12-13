@@ -5,9 +5,9 @@
     <tbody>
     {% for r in sprint.requirements %}
       <tr><td><code>{{ r.code }}</code></td><td><a href="{{ url_for('tracker.requirement', rid=r.id) }}">{{ r.title }}</a></td>
-        <td>{% for t in r.active_tests %}<a class="btn small" href="{{ url_for('tracker.run_form', tid=t.id, sprint=sprint.id) }}">Run “{{ t.title|truncate(24) }}”</a> {% else %}<span class="muted">none</span>{% endfor %}</td>
+        <td>{% for t in r.active_tests %}{% if allowed(project, 'test.run') %}<a class="btn small" href="{{ url_for('tracker.run_form', tid=t.id, sprint=sprint.id) }}">Run “{{ t.title|truncate(24) }}”</a>{% else %}<a href="{{ url_for('tracker.test_case', tid=t.id) }}">{{ t.title|truncate(24) }}</a>{% endif %} {% else %}<span class="muted">none</span>{% endfor %}</td>
         <td>{{ pill(r.status) }}</td>
-        <td><form method="post" action="{{ url_for('tracker.remove_from_sprint', sid=sprint.id, rid=r.id) }}" class="inline">{{ csrf() }}<button class="ghost">Remove</button></form></td></tr>
+        <td>{% if allowed(project, 'sprint.write') %}<form method="post" action="{{ url_for('tracker.remove_from_sprint', sid=sprint.id, rid=r.id) }}" class="inline">{{ csrf() }}<button class="ghost">Remove</button></form>{% endif %}</td></tr>
     {% else %}<tr><td colspan="5" class="empty">No requirements in this sprint yet.</td></tr>{% endfor %}
     </tbody>
   </table>

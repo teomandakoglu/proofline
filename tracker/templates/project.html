@@ -8,9 +8,9 @@
     <h1>{{ project.name }} {% if project.archived %}<span class="tag">archived</span>{% endif %}</h1>
     <p class="muted">{{ project.description }}</p>
   </div>
-  <div class="actions">
+  {% if allowed(project, 'project.edit') %}<div class="actions">
     {{ post_button(url_for('tracker.archive_project', pid=project.id), 'Restore' if project.archived else 'Archive') }}
-  </div>
+  </div>{% endif %}
 </div>
 
 <section class="stats">
@@ -28,7 +28,7 @@
   <article class="epic {{ 'is-archived' if epic.archived }}">
     <header>
       <h3>{{ epic.title }}</h3> {{ prio(epic.priority) }} {% if epic.archived %}<span class="tag">archived</span>{% endif %}
-      <details class="mini"><summary>Edit</summary>
+      {% if allowed(project, 'epic.write') %}<details class="mini"><summary>Edit</summary>
         <form method="post" action="{{ url_for('tracker.edit_epic', eid=epic.id) }}" class="grid">
           {{ csrf() }}
           <label>Title <input name="title" value="{{ epic.title }}" required></label>
@@ -37,12 +37,14 @@
           <button>Save</button>
         </form>
         {{ post_button(url_for('tracker.archive_epic', eid=epic.id), 'Restore epic' if epic.archived else 'Archive epic') }}
-      </details>
+      </details>{% endif %}
     </header>
     {% if epic.description %}<p class="muted">{{ epic.description }}</p>{% endif %}
     <ul class="rows">
       {% for r in epic.requirements if not r.archived %}
-      <li><a href="{{ url_for('tracker.requirement', rid=r.id) }}"><code>{{ r.code }}</code> {{ r.title }}</a> {{ prio(r.priority) }} {{ pill(r.status) }}</li>
+      <li><a href="{{ url_for('tracker.requirement', rid=r.id) }}"><code>{{ r.code }}</code> {{ r.title }}</a>
+        {% if r.criteria %}<span class="cov" title="acceptance criteria checked by a test step">{{ r.criteria|length - r.uncovered_criteria|length }}/{{ r.criteria|length }} criteria</span>{% endif %}
+        {{ prio(r.priority) }} {{ pill(r.status) }}</li>
       {% else %}<li class="muted">No requirements yet.</li>{% endfor %}
     </ul>
   </article>
@@ -52,6 +54,17 @@
 </section>
 
 <aside>
+  {% set gaps = project.requirements | rejectattr('archived') | map(attribute='uncovered_criteria') | sum(start=[]) %}
+  {% if gaps %}
+  <section class="panel gaps">
+    <h2>Coverage gaps <span class="count">{{ gaps|length }}</span></h2>
+    <p class="small muted">Acceptance criteria that no test step checks yet.</p>
+    <ul class="rows">{% for c in gaps[:8] %}
+      <li><a href="{{ url_for('tracker.requirement', rid=c.requirement_id) }}"><code>{{ c.requirement.code }}</code> {{ c.text }}</a></li>
+    {% endfor %}</ul>
+  </section>
+  {% endif %}
+  {% if allowed(project, 'epic.write') %}
   <details class="panel" {{ 'open' if not project.epics }}>
     <summary>New epic</summary>
     <form method="post" action="{{ url_for('tracker.create_epic', pid=project.id) }}" class="stack">
@@ -62,7 +75,8 @@
       <button>Add epic</button>
     </form>
   </details>
-  {% if project.epics %}
+  {% endif %}
+  {% if project.epics and allowed(project, 'requirement.write') %}
   <details class="panel" open>
     <summary>New requirement</summary>
     <form method="post" action="{{ url_for('tracker.create_requirement', pid=project.id) }}" class="stack">
@@ -85,6 +99,7 @@
       </a>
     {% else %}<p class="muted">No sprints yet. <a href="{{ url_for('tracker.sprints', pid=project.id) }}">Open one</a>.</p>{% endfor %}
   </section>
+  {% if allowed(project, 'project.edit') %}
   <details class="panel">
     <summary>Edit project</summary>
     <form method="post" action="{{ url_for('tracker.edit_project', pid=project.id) }}" class="stack">
@@ -94,6 +109,7 @@
       <button>Save</button>
     </form>
   </details>
+  {% endif %}
 </aside>
 </div>
 {% endblock %}

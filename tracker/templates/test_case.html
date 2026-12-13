@@ -1,15 +1,16 @@
 {% extends "base.html" %}
-{% from "_macros.html" import pill, csrf, post_button with context %}
+{% from "_macros.html" import pill, csrf, post_button, criteria_picker with context %}
 {% block title %}{{ test.title }}{% endblock %}
 {% block content %}
 <div class="head">
   <div>
     <p class="crumb">Test case #{{ test.id }} · {% for r in test.requirements %}<a href="{{ url_for('tracker.requirement', rid=r.id) }}"><code>{{ r.code }}</code></a> {% endfor %}</p>
     <h1>{{ test.title }} {% if test.archived %}<span class="tag">archived</span>{% endif %}</h1>
+    {% if test.ai_accepted_by %}<p class="small muted"><span class="tag t-ai">AI draft</span> accepted by {{ test.ai_accepted_by }}</p>{% endif %}
   </div>
   <div class="actions">
     <div class="big-status">{{ pill(test.status) }}</div>
-    <a class="btn" href="{{ url_for('tracker.run_form', tid=test.id) }}">Run this test</a>
+    {% if allowed(project, 'test.run') %}<a class="btn" href="{{ url_for('tracker.run_form', tid=test.id) }}">Run this test</a>{% endif %}
   </div>
 </div>
 <div class="cols">
@@ -19,7 +20,10 @@
   <ol class="steps">
   {% for s in test.steps %}
     <li>
-      <div class="step-body"><b>{{ s.action }}</b>{% if s.expected %}<span class="muted">Expected: {{ s.expected }}</span>{% endif %}</div>
+      <div class="step-body"><b>{{ s.action }}</b>{% if s.expected %}<span class="muted">Expected: {{ s.expected }}</span>{% endif %}
+        {% if s.criteria %}<span class="crit-tags">{% for c in s.criteria %}<span class="crit-tag" title="{{ c.text }}">checks {{ c.requirement.code }}.{{ c.position }}</span>{% endfor %}</span>{% endif %}
+      </div>
+      {% if allowed(project, 'test.write') %}
       <div class="step-tools">
         {% if not loop.first %}<form method="post" action="{{ url_for('tracker.move_step', sid=s.id) }}" class="inline">{{ csrf() }}<input type="hidden" name="direction" value="up"><button class="ghost" title="Move up" aria-label="Move up">↑</button></form>{% endif %}
         {% if not loop.last %}<form method="post" action="{{ url_for('tracker.move_step', sid=s.id) }}" class="inline">{{ csrf() }}<input type="hidden" name="direction" value="down"><button class="ghost" title="Move down" aria-label="Move down">↓</button></form>{% endif %}
@@ -28,20 +32,27 @@
             {{ csrf() }}
             <label>Action <textarea name="action" rows="2" required>{{ s.action }}</textarea></label>
             <label>Expected result <textarea name="expected" rows="2">{{ s.expected }}</textarea></label>
+            {{ criteria_picker(test, s.criteria) }}
             <button>Save step</button>
           </form>
           {{ post_button(url_for('tracker.delete_step', sid=s.id), 'Delete step', 'danger') }}
         </details>
       </div>
+      {% endif %}
     </li>
   {% else %}<li class="empty">No steps yet. A test needs at least one step to pass.</li>{% endfor %}
   </ol>
-  <form method="post" action="{{ url_for('tracker.add_step', tid=test.id) }}" class="grid addstep">
+  {% if allowed(project, 'test.write') %}
+  <form method="post" action="{{ url_for('tracker.add_step', tid=test.id) }}" class="addstep stack">
     {{ csrf() }}
-    <label>New step <input name="action" required placeholder="What the tester does"></label>
-    <label>Expected <input name="expected" placeholder="What should happen"></label>
+    <div class="grid">
+      <label>New step <input name="action" required placeholder="What the tester does"></label>
+      <label>Expected <input name="expected" placeholder="What should happen"></label>
+    </div>
+    {{ criteria_picker(test) }}
     <button>Add step</button>
   </form>
+  {% endif %}
 
   <h2>History</h2>
   <table class="table">
@@ -54,6 +65,7 @@
     </tbody>
   </table>
 </section>
+{% if allowed(project, 'test.write') %}
 <aside>
   <details class="panel">
     <summary>Edit test case</summary>
@@ -74,5 +86,6 @@
     {{ post_button(url_for('tracker.archive_test', tid=test.id), 'Restore' if test.archived else 'Archive test case') }}
   </section>
 </aside>
+{% endif %}
 </div>
 {% endblock %}

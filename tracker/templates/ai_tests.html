@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf with context %}
+{% block title %}AI drafts for {{ req.code }}{% endblock %}
+{% block content %}
+<div class="head">
+  <div>
+    <p class="crumb"><a href="{{ url_for('tracker.requirement', rid=req.id) }}"><code>{{ req.code }}</code> {{ req.title }}</a></p>
+    <h1>Test drafts from the acceptance criteria</h1>
+    <p class="muted">Written by AI. Nothing is saved until you tick a draft and create it. Read every step first.</p>
+  </div>
+</div>
+<form method="post" action="{{ url_for('tracker.ai_tests_accept', rid=req.id) }}" class="stack drafts">
+  {{ csrf() }}
+  {% for d in drafts %}
+  <section class="panel draft">
+    <label class="check"><input type="checkbox" name="draft" value="{{ d.model_dump_json() }}" checked> <b>{{ d.title }}</b></label>
+    {% if d.preconditions %}<p class="small muted">Before: {{ d.preconditions }}</p>{% endif %}
+    <ol class="steps">{% for s in d.steps %}
+      <li><div>{{ s.action }}</div><div class="small muted">Expect: {{ s.expected }}</div>
+        <div class="crit-tags">{% for n in s.criteria if 1 <= n <= req.criteria|length %}<span class="crit-tag" title="{{ req.criteria[n - 1].text }}">checks {{ req.code }}.{{ n }}</span>{% endfor %}</div></li>
+    {% endfor %}</ol>
+  </section>
+  {% endfor %}
+  <div class="inline">
+    <button>Create the ticked test cases</button>
+    <a class="btn ghost" href="{{ url_for('tracker.requirement', rid=req.id) }}">Discard all</a>
+  </div>
+</form>
+<h2>Criteria</h2>
+<ol class="small">{% for c in req.criteria %}<li>{{ c.text }}</li>{% endfor %}</ol>
+{% endblock %}

@@ -1,3 +1,16 @@
+{% set rd = board.readiness %}
+<section class="readiness {{ 'ok' if rd.ready else 'blocked' }}">
+  <div class="rd-head">
+    <b>{{ 'Ready to release' if rd.ready else 'Not ready to release' }}</b>
+    <span class="small">{% if rd.ready %}every critical and high requirement is verified{% else %}{{ rd.blockers|length }} blocker{{ 's' if rd.blockers|length != 1 }}{% endif %}</span>
+  </div>
+  {% if rd.blockers or rd.warnings %}
+  <ul>
+    {% for b in rd.blockers %}<li class="blocker">{{ b }}</li>{% endfor %}
+    {% for w in rd.warnings %}<li class="warning">{{ w }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+</section>
 <section class="board-summary">
   <progress max="100" value="{{ board.summary.progress }}"></progress>
   <b>{{ board.summary.progress }}%</b> verified · {{ board.summary.total }} requirements

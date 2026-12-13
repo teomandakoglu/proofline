@@ -12,9 +12,46 @@ def app():
     app.extensions["db_engine"].dispose()
 
 
+PASSWORD = "test-password-123"  # pragma: allowlist secret  (test value, in-memory test database only)
+WRONG_PASSWORD = PASSWORD[::-1]
+
+
+def register(client, username, password=PASSWORD):
+    return client.post(
+        "/register",
+        data={"username": username, "display_name": username.title(), "password": password, "password2": password},
+    )
+
+
+def login(client, username, password=PASSWORD):
+    client.post("/logout")
+    return client.post("/login", data={"username": username, "password": password})
+
+
 @pytest.fixture()
 def client(app):
-    return app.test_client()
+    """A browser logged in as 'pam', who becomes PM of every project she creates."""
+    c = app.test_client()
+    assert register(c, "pam").status_code == 302
+    return c
+
+
+@pytest.fixture()
+def team(client):
+    """Adds 'ana' (business analyst) and 'quinn' (QA analyst) to a project; returns a function
+    that logs the shared client in as one of them."""
+    for name in ("ana", "quinn"):
+        register(client, name)
+    login(client, "pam")
+
+    def join(pid):
+        client.post(f"/projects/{pid}/members", data={"username": "ana", "role": "analyst"})
+        client.post(f"/projects/{pid}/members", data={"username": "quinn", "role": "qa"})
+
+    def as_user(name):
+        login(client, name)
+
+    return join, as_user
 
 
 def new_id(response) -> int:

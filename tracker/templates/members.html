@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf with context %}
+{% block title %}Members · {{ project.name }}{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Members and roles</h1>
+<p class="muted">One role per person in this project. The role decides what they may do.</p></div></div>
+<div class="cols">
+<section>
+<table class="table">
+  <thead><tr><th>Name</th><th>User name</th><th>Role</th></tr></thead>
+  <tbody>
+  {% for m in project.members|sort(attribute='user.display_name') %}
+    <tr><td>{{ m.user.display_name }}{% if current_user and m.user_id == current_user.id %} <span class="tag">you</span>{% endif %}</td>
+      <td><code>{{ m.user.username }}</code></td>
+      <td>
+      {% if allowed(project, 'project.members') %}
+        <form method="post" action="{{ url_for('auth.change_member', pid=project.id, uid=m.user_id) }}" class="inline role-form">
+          {{ csrf() }}
+          <select name="role" aria-label="Role of {{ m.user.display_name }}">
+            {% for r in roles %}<option value="{{ r }}" {{ 'selected' if r == m.role }}>{{ ROLE_LABELS[r] }}</option>{% endfor %}
+            <option value="">Remove from project</option>
+          </select>
+          <button class="ghost">Save</button>
+        </form>
+      {% else %}{{ ROLE_LABELS[m.role] }}{% endif %}
+      </td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<h2>What each role may do</h2>
+<table class="table">
+  <thead><tr><th></th><th>Manager / PM</th><th>Business analyst</th><th>QA analyst</th></tr></thead>
+  <tbody>
+    <tr><td>See everything in the project</td><td>yes</td><td>yes</td><td>yes</td></tr>
+    <tr><td>Project, epics, sprints, members</td><td>yes</td><td>–</td><td>–</td></tr>
+    <tr><td>Write, change or delete requirements</td><td>yes</td><td>yes</td><td>–</td></tr>
+    <tr><td>Write test cases and run tests</td><td>yes</td><td>–</td><td>yes</td></tr>
+  </tbody>
+</table>
+</section>
+{% if allowed(project, 'project.members') %}
+<aside>
+  <section class="panel">
+    <h2>Add a member</h2>
+    <form method="post" action="{{ url_for('auth.add_member', pid=project.id) }}" class="stack">
+      {{ csrf() }}
+      <label>User name <input name="username" required placeholder="they sign up first"></label>
+      <label>Role <select name="role">{% for r in roles %}<option value="{{ r }}">{{ ROLE_LABELS[r] }}</option>{% endfor %}</select></label>
+      <button>Add member</button>
+    </form>
+  </section>
+</aside>
+{% endif %}
+</div>
+{% endblock %}
