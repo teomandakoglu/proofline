@@ -35,6 +35,15 @@ def make_engine(url: str):
     return create_engine(url, pool_pre_ping=True)
 
 
+def create_tables(engine) -> None:
+    """Create missing tables. Several gunicorn workers start at once on an empty database, so on
+    PostgreSQL one worker takes a lock and creates them while the others wait, then find them."""
+    with engine.begin() as conn:
+        if conn.dialect.name == "postgresql":
+            conn.execute(text("SELECT pg_advisory_xact_lock(413413)"))
+        Base.metadata.create_all(conn)
+
+
 def create_app(config: dict | None = None) -> Flask:
     app = Flask(__name__)
     secret = os.environ.get("SECRET_KEY")
@@ -56,7 +65,7 @@ def create_app(config: dict | None = None) -> Flask:
     app.config.update(config)
 
     engine = make_engine(app.config["DATABASE_URL"])
-    Base.metadata.create_all(engine)
+    create_tables(engine)
     app.extensions["db_sessionmaker"] = sessionmaker(engine, expire_on_commit=False)
     app.extensions["db_engine"] = engine
 

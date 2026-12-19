@@ -21,7 +21,7 @@ bp = Blueprint("auth", __name__)
 
 PUBLIC_ENDPOINTS = {"auth.login", "auth.register", "static", "healthz", "readyz"}
 USERNAME = re.compile(r"^[a-z0-9_.-]{3,40}$")
-MIN_PASSWORD, MAX_PASSWORD = 10, 128
+MIN_PASSWORD, MAX_PASSWORD = 6, 128
 MAX_FAILED_LOGINS = 5
 LOCK_TIME = timedelta(minutes=5)
 # Checked when the user does not exist, so a wrong user name takes as long as a wrong password.

@@ -23,4 +23,6 @@ which is git-ignored).
 | 2026-12-13 | Demo data | `tracker/seed.py`, `tests/test_seed.py` | The command ran outside the Flask app context in the CLI test; fixed with `with_appcontext`. |
 | 2026-12-13 | Pipeline after the bonuses | test files | The secret scan flagged test passwords written in three places; they now come from one test constant marked for the scanner. |
 | 2026-12-13 | Browser check of the new pages | `run.html` | A 300-byte log file showed as "0 KB"; small files now show bytes. |
-
+| 2026-12-15 | Start on another computer | `start.sh`, `create_tables` in `tracker/__init__.py` | A clean install (empty folder, no `.env`, empty database) showed a bug the earlier runs missed: two gunicorn workers created the tables at the same moment and one crashed. Found by testing a fresh install; now one worker creates them under a PostgreSQL lock. Checked with three clean installs in a row. |
+| 2026-12-18 | Interface pass: wording, colours, logo | `app.css`, templates, `favicon.svg` | Its first purple login panel was dull grey-violet; seen on a screenshot and brightened. A leftover template expression on the board was found in review and removed. |
+| 2026-12-19 | Check other teams' builds on VibeHub before publishing | `Dockerfile` (Debian security updates), README screenshots | It did not know the platform scans the image again after deploy; reading other projects' build logs showed a `passwd` package flaw in the same Debian base image. Our image had it too; it now installs the fixed version. |

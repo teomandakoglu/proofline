@@ -15,7 +15,7 @@
     <tr><td><a href="{{ url_for('tracker.test_case', tid=t.id) }}">{{ t.title }}</a></td>
       <td>{% for r in t.requirements %}<code>{{ r.code }}</code> {% else %}<span class="muted">none</span>{% endfor %}</td>
       <td>{{ t.steps|length }}</td><td>{{ t.runs|length }}</td><td>{{ pill(t.status) }}</td>
-      <td>{% if allowed(project, 'test.run') %}<a class="btn small" href="{{ url_for('tracker.run_form', tid=t.id) }}">Run</a>{% endif %}</td></tr>
+      <td>{% if allowed(project, 'test.run') %}<a class="btn small ghost" href="{{ url_for('tracker.run_form', tid=t.id) }}">Run</a>{% endif %}</td></tr>
   {% else %}<tr><td colspan="6" class="empty">No test cases yet.</td></tr>{% endfor %}
   </tbody>
 </table>

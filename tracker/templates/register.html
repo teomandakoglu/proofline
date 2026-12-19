@@ -1,15 +1,16 @@
 {% extends "_auth_base.html" %}
-{% block title %}Sign up{% endblock %}
+{% block title %}Create an account{% endblock %}
+{% block heading %}Create an account{% endblock %}
 {% block content %}
 <form method="post" action="{{ url_for('auth.register') }}" class="stack">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <label>User name <small>(lower-case, 3-40 characters)</small>
-    <input name="username" autocomplete="username" required pattern="[a-z0-9_.\-]{3,40}" value="{{ request.form.username or '' }}"></label>
+  <label>Username <small>Lower-case letters, digits, dot, dash or underscore; 3–40 characters</small>
+    <input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required pattern="[a-z0-9_.\-]{3,40}" value="{{ request.form.username or '' }}"></label>
   <label>Your name <input name="display_name" maxlength="80" autocomplete="name" value="{{ request.form.display_name or '' }}"></label>
-  <label>Password <small>(at least 10 characters)</small>
-    <input name="password" type="password" autocomplete="new-password" required minlength="10" maxlength="128"></label>
-  <label>Password again <input name="password2" type="password" autocomplete="new-password" required minlength="10" maxlength="128"></label>
+  <label>Password <small>At least 6 characters</small>
+    <input name="password" type="password" autocomplete="new-password" required minlength="6" maxlength="128"></label>
+  <label>Repeat password <input name="password2" type="password" autocomplete="new-password" required minlength="6" maxlength="128"></label>
   <button>Create account</button>
 </form>
-<p class="small">Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+<p class="small switch">Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
 {% endblock %}

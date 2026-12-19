@@ -13,13 +13,18 @@
   </div>{% endif %}
 </div>
 
-<section class="stats">
-  {% for s in ['verified','failed','waiting','no_tests'] %}
-  <a class="stat s-{{ s }}" href="{{ url_for('tracker.requirements', pid=project.id, status=s) }}">
-    <b>{{ reqs | selectattr('status','equalto',s) | list | length }}</b><span>{{ label(s) }}</span>
-  </a>
-  {% endfor %}
+{% if reqs %}
+<section class="tally" aria-label="Status of each requirement">
+  <div class="tally-bar">
+    {% for r in reqs|sort(attribute='code') %}<a class="seg s-{{ r.status }}" href="{{ url_for('tracker.requirement', rid=r.id) }}" title="{{ r.code }} {{ r.title }}: {{ label(r.status) }}"><span class="sr">{{ r.code }}: {{ label(r.status) }}</span></a>{% endfor %}
+  </div>
+  <ul class="tally-legend">
+    {% for s in ['verified','failed','waiting','no_tests'] %}
+    <li><a class="s-{{ s }}" href="{{ url_for('tracker.requirements', pid=project.id, status=s) }}"><b>{{ reqs | selectattr('status','equalto',s) | list | length }}</b> {{ label(s)|lower }}</a></li>
+    {% endfor %}
+  </ul>
 </section>
+{% endif %}
 
 <div class="cols">
 <section>
@@ -84,7 +89,7 @@
       <label>Epic <select name="epic_id">{% for e in project.epics if not e.archived %}<option value="{{ e.id }}">{{ e.title }}</option>{% endfor %}</select></label>
       <label>Title <input name="title" required maxlength="200"></label>
       <label>Description <textarea name="description" rows="2"></textarea></label>
-      <label>Acceptance criteria <small>(one per line)</small><textarea name="acceptance_criteria" rows="3"></textarea></label>
+      <label>Acceptance criteria <small>One per line</small><textarea name="acceptance_criteria" rows="3"></textarea></label>
       <label>Priority {{ priority_select() }}</label>
       <button>Add requirement</button>
     </form>

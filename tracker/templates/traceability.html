@@ -2,7 +2,7 @@
 {% from "_macros.html" import pill with context %}
 {% block title %}Traceability · {{ project.name }}{% endblock %}
 {% block content %}
-<div class="head"><div><h1>Traceability</h1><p class="muted">Epic → requirement → test case → step results → status</p></div></div>
+<div class="head"><div><h1>Traceability</h1><p class="muted">Each requirement, the test cases that check it, and every step of their last run.</p></div></div>
 <table class="table trace">
   <thead><tr><th>Epic</th><th>Requirement</th><th>Status</th><th>Test case</th><th>Steps (last run)</th><th>Result</th></tr></thead>
   <tbody>
@@ -16,9 +16,9 @@
         <td rowspan="{{ tests|length or 1 }}">{{ pill(r.status) }}</td>{% endif %}
         {% if t %}
         <td><a href="{{ url_for('tracker.test_case', tid=t.id) }}">{{ t.title }}</a></td>
-        <td>{% for s in t.steps %}{% set sr = t.last_run.result_for(s) if t.last_run else None %}<i class="dot s-{{ sr.result if sr else 'not_run' }}" title="Step {{ loop.index }}: {{ label(sr.result if sr else 'not_run') }}"></i>{% endfor %}</td>
+        <td><span class="proof">{% for s in t.steps %}{% set sr = t.last_run.result_for(s) if t.last_run else None %}<i class="s-{{ sr.result if sr else 'not_run' }}" title="Step {{ loop.index }}: {{ label(sr.result if sr else 'not_run') }}"></i>{% endfor %}</span></td>
         <td>{{ pill(t.status) }}</td>
-        {% else %}<td colspan="3" class="muted">no test case</td>{% endif %}
+        {% else %}<td colspan="3" class="muted">No test case yet</td>{% endif %}
       </tr>
       {% endfor %}
     {% endfor %}

@@ -4,7 +4,7 @@
 {% block content %}
 <div class="head">
   <div>
-    <p class="crumb">{{ req.epic.title }} · {{ prio(req.priority) }}</p>
+    <p class="crumb">{{ req.epic.title }} {{ prio(req.priority) }}</p>
     <h1><code>{{ req.code }}</code> {{ req.title }} {% if req.archived %}<span class="tag">archived</span>{% endif %}</h1>
   </div>
   <div class="big-status">{{ pill(req.status) }}</div>
@@ -12,14 +12,15 @@
 <div class="cols">
 <section>
   {% if req.description %}<p>{{ req.description }}</p>{% endif %}
-  <h2>Acceptance criteria <span class="small muted">· checked by which test steps</span></h2>
+  <h2>Acceptance criteria</h2>
+  <p class="small muted lead-in">Each criterion shows the test steps that check it.</p>
   {% if req.criteria %}
   <ol class="criteria">{% for c in req.criteria %}
     <li>
       <div class="crit-text">{{ c.text }}</div>
       <div class="crit-steps">
         {% for s in c.active_steps %}
-          <a class="stepref" href="{{ url_for('tracker.test_case', tid=s.test_case_id) }}" title="{{ s.action }}">{{ s.test_case.title|truncate(28) }} · step {{ s.position }}</a>
+          <a class="stepref" href="{{ url_for('tracker.test_case', tid=s.test_case_id) }}" title="{{ s.action }}">{{ s.test_case.title|truncate(28) }}, step {{ s.position }}</a>
         {% else %}<span class="gap">not covered by any test step</span>{% endfor %}
       </div>
       {% if c.status == 'no_tests' %}<span class="pill s-no_tests">Not covered</span>{% else %}{{ pill(c.status) }}{% endif %}
@@ -34,7 +35,7 @@
     {% for t in req.test_cases %}
       <tr class="{{ 'is-archived' if t.archived }}"><td><a href="{{ url_for('tracker.test_case', tid=t.id) }}">{{ t.title }}</a>{% if t.archived %} <span class="tag">archived</span>{% endif %}</td>
         <td>{{ t.steps|length }}</td><td>{{ pill(t.status) }}</td>
-        <td>{% if allowed(project, 'test.run') %}<a class="btn small" href="{{ url_for('tracker.run_form', tid=t.id) }}">Run</a>{% endif %}</td></tr>
+        <td>{% if allowed(project, 'test.run') %}<a class="btn small ghost" href="{{ url_for('tracker.run_form', tid=t.id) }}">Run</a>{% endif %}</td></tr>
     {% else %}<tr><td colspan="4" class="empty">No tests yet. <a href="{{ url_for('tracker.tests', pid=req.project_id) }}">Write one</a>.</td></tr>{% endfor %}
     </tbody>
   </table>
@@ -66,7 +67,7 @@
   {% endif %}
   {% if ai_enabled and (allowed(project, 'requirement.write') or allowed(project, 'test.write')) %}
   <section class="panel ai-box">
-    <h2>Ask AI <span class="small muted">· you decide</span></h2>
+    <h2>Ask AI</h2><p class="small muted">Suggestions only. Nothing changes until you accept one.</p>
     {% if allowed(project, 'requirement.write') %}{{ post_button(url_for('tracker.ai_priority', rid=req.id), 'Suggest a priority', 'ghost') }}{% endif %}
     {% if allowed(project, 'test.write') and req.criteria %}{{ post_button(url_for('tracker.ai_tests', rid=req.id), 'Draft tests from the criteria', 'ghost') }}{% endif %}
   </section>
@@ -84,7 +85,7 @@
       <label>Epic <select name="epic_id">{% for e in project.epics %}<option value="{{ e.id }}" {{ 'selected' if e.id == req.epic_id }}>{{ e.title }}</option>{% endfor %}</select></label>
       <label>Title <input name="title" value="{{ req.title }}" required maxlength="200"></label>
       <label>Description <textarea name="description" rows="3">{{ req.description }}</textarea></label>
-      <label>Acceptance criteria <small>(one per line)</small><textarea name="acceptance_criteria" rows="4">{{ req.acceptance_criteria }}</textarea></label>
+      <label>Acceptance criteria <small>One per line</small><textarea name="acceptance_criteria" rows="4">{{ req.acceptance_criteria }}</textarea></label>
       <label>Priority {{ priority_select(req.priority) }}</label>
       <button>Save</button>
     </form>

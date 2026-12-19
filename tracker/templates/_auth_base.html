@@ -8,14 +8,25 @@
   <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
 </head>
 <body class="auth-page">
-<main class="auth-box">
+<aside class="auth-side">
   <div class="brand big">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18 L9 6 L14 14 L20 4"/><circle cx="4" cy="18" r="2"/><circle cx="20" cy="4" r="2"/></svg>
+    <svg viewBox="0 0 32 14" aria-hidden="true"><defs><linearGradient id="pl-sheen" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#7b3cff"/><stop offset=".6" stop-color="#c35cff"/><stop offset="1" stop-color="#ffb8ff"/></linearGradient></defs><path d="M4 10C8 10 12 7 16 7S24 4 28 4" fill="none" stroke-linecap="round"/><circle cx="4" cy="10" r="2.6"/><circle cx="16" cy="7" r="2.6"/><circle class="end" cx="28" cy="4" r="3.8"/></svg>
     Proofline
   </div>
-  <p class="muted">Requirements → tests → results, traced.</p>
-  {% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
-  {% block content %}{% endblock %}
+  <p class="auth-lead">Every requirement, traced to the test that proves it.</p>
+  <ol class="chain">
+    <li><b>Requirement</b><span>What the product must do</span></li>
+    <li><b>Test case</b><span>The steps a tester follows</span></li>
+    <li><b>Step results</b><span>Pass or fail, with evidence</span></li>
+    <li class="done"><b>Verified</b><span>Proven, and traced back</span></li>
+  </ol>
+</aside>
+<main class="auth-main">
+  <div class="auth-form">
+    <h1>{% block heading %}{% endblock %}</h1>
+    {% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+    {% block content %}{% endblock %}
+  </div>
 </main>
 </body>
 </html>

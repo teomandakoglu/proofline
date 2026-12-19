@@ -8,34 +8,39 @@
   <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
 </head>
 <body>
+{% set ep = request.endpoint or '' %}
 <header class="top">
   <a class="brand" href="{{ url_for('tracker.index') }}">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18 L9 6 L14 14 L20 4"/><circle cx="4" cy="18" r="2"/><circle cx="20" cy="4" r="2"/></svg>
+    <svg viewBox="0 0 32 14" aria-hidden="true"><defs><linearGradient id="pl-sheen" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#7b3cff"/><stop offset=".6" stop-color="#c35cff"/><stop offset="1" stop-color="#ffb8ff"/></linearGradient></defs><path d="M4 10C8 10 12 7 16 7S24 4 28 4" fill="none" stroke-linecap="round"/><circle cx="4" cy="10" r="2.6"/><circle cx="16" cy="7" r="2.6"/><circle class="end" cx="28" cy="4" r="3.8"/></svg>
     Proofline
   </a>
-  <span class="tagline">requirements → tests → results, traced</span>
+  {% if project is defined and project %}
+  {% set sections = [
+    ('tracker.project', ['tracker.project'], project.name),
+    ('tracker.requirements', ['tracker.requirements', 'tracker.requirement', 'tracker.ai_tests'], 'Requirements'),
+    ('tracker.tests', ['tracker.tests', 'tracker.test_case', 'tracker.run_form', 'tracker.run_detail'], 'Test cases'),
+    ('tracker.sprints', ['tracker.sprints', 'tracker.sprint'], 'Sprints'),
+    ('tracker.traceability', ['tracker.traceability'], 'Traceability'),
+    ('auth.members', ['auth.members'], 'Members'),
+  ] %}
+  <nav class="projnav" aria-label="{{ project.name }}">
+    {% for endpoint, active, text in sections %}
+    <a href="{{ url_for(endpoint, pid=project.id) }}" class="{{ 'pname' if loop.first }}" {% if ep in active %}aria-current="page"{% endif %}>{{ text }}</a>
+    {% endfor %}
+  </nav>
+  {% endif %}
   {% if current_user %}
   <div class="who">
-    <span>{{ current_user.display_name }}{% if project is defined and project and role_in(project) %} · <b>{{ ROLE_LABELS[role_in(project)] }}</b>{% endif %}</span>
+    <span class="who-name">{{ current_user.display_name }}{% if project is defined and project and role_in(project) %}<small>{{ ROLE_LABELS[role_in(project)] }}</small>{% endif %}</span>
     <form method="post" action="{{ url_for('auth.logout') }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="ghost light">Log out</button></form>
   </div>
   {% endif %}
 </header>
-{% if project is defined and project %}
-<nav class="sub">
-  <a href="{{ url_for('tracker.project', pid=project.id) }}" class="pname">{{ project.name }}</a>
-  <a href="{{ url_for('tracker.requirements', pid=project.id) }}">Requirements</a>
-  <a href="{{ url_for('tracker.tests', pid=project.id) }}">Test cases</a>
-  <a href="{{ url_for('tracker.sprints', pid=project.id) }}">Sprints</a>
-  <a href="{{ url_for('tracker.traceability', pid=project.id) }}">Traceability</a>
-  <a href="{{ url_for('auth.members', pid=project.id) }}">Members</a>
-</nav>
-{% endif %}
 <main>
 {% with messages = get_flashed_messages() %}{% for m in messages %}<p class="flash" role="status">{{ m }}</p>{% endfor %}{% endwith %}
 {% block content %}{% endblock %}
 </main>
-<footer class="foot">CENG413 term project · stateless app, data in PostgreSQL</footer>
+<footer class="foot">CENG413 term project</footer>
 {% block scripts %}{% endblock %}
 </body>
 </html>

@@ -10,7 +10,7 @@
     <h2>{{ s.name }} <span class="tag t-{{ s.state }}">{{ s.state }}</span></h2>
     <p class="muted">{{ s.goal or '—' }}</p>
     <progress max="100" value="{{ s.summary.progress }}"></progress>
-    <p class="small">{{ s.summary.progress }}% verified · {{ s.summary.total }} requirements{% if s.start_date %} · {{ s.start_date }} → {{ s.end_date or '?' }}{% endif %}</p>
+    <p class="small">{{ s.summary.counts['verified'] }} of {{ s.summary.total }} requirements verified</p>{% if s.start_date %}<p class="small muted">{{ s.start_date.strftime('%-d %b') }} to {{ s.end_date.strftime('%-d %b %Y') if s.end_date else 'open end' }}</p>{% endif %}
   </a>
   {% else %}<p class="empty">No sprints yet.</p>{% endfor %}
 </section>

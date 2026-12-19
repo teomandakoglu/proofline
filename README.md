@@ -6,6 +6,31 @@ the sprint board and the project overview change right away.
 
 Traceability: **epic → requirement → test case → step → result**.
 
+## Screenshots
+
+The demo project is **Encore**, ticket sales for a 2,000-seat concert hall.
+
+**Sprint board and release gate.** Each requirement sits in the column its test results put it in.
+Critical and high requirements that are not verified block the release.
+
+![Sprint 2 board: not ready to release, 3 blockers](docs/screenshots/sprint-board.png)
+
+**Project overview.** One bar per requirement, coloured by status; acceptance criteria that no test
+step checks are listed as coverage gaps.
+
+![Encore overview with status bar and coverage gaps](docs/screenshots/overview.png)
+
+**A requirement.** Every acceptance criterion shows the test step that checks it and that step's
+last result.
+
+![FR-03 with one criterion verified and one failed](docs/screenshots/requirement.png)
+
+**Traceability matrix** and **a saved test run** with per-step results and evidence.
+
+![Traceability matrix](docs/screenshots/traceability.png)
+
+![Run #4: step 2 failed, with a log file as evidence](docs/screenshots/test-run.png)
+
 ## Roles and flow
 
 Everyone logs in. Each person has one role per project, and the app enforces it (403 otherwise,
@@ -74,7 +99,23 @@ one small script (`tracker/static/board.js`) that refreshes the sprint board eve
 
 ## Run it
 
-### With Docker (app + PostgreSQL)
+### On any computer, one command
+
+Needs only [Docker Desktop](https://www.docker.com/products/docker-desktop/), running. Works on macOS,
+Linux and Windows (in Git Bash or WSL). The first run needs internet to download the images.
+
+```bash
+./start.sh
+```
+
+It creates `.env` with new random secrets if there is none, builds the image (the tests run inside
+the build), starts the app and PostgreSQL, loads the demo data and prints the address. If port 8080
+is taken, put `HOST_PORT=8090` in `.env`.
+
+On Windows without Git Bash: copy `.env.example` to `.env`, put long random values in it, then run
+the two `docker compose` commands below.
+
+### With Docker, step by step (app + PostgreSQL)
 
 ```bash
 cp .env.example .env        # then put long random values in .env (never commit it)

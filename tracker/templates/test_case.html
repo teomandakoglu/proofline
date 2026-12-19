@@ -4,7 +4,7 @@
 {% block content %}
 <div class="head">
   <div>
-    <p class="crumb">Test case #{{ test.id }} · {% for r in test.requirements %}<a href="{{ url_for('tracker.requirement', rid=r.id) }}"><code>{{ r.code }}</code></a> {% endfor %}</p>
+    <p class="crumb">Test case #{{ test.id }}{% if test.requirements %} for{% endif %} {% for r in test.requirements %}<a href="{{ url_for('tracker.requirement', rid=r.id) }}"><code>{{ r.code }}</code></a> {% endfor %}</p>
     <h1>{{ test.title }} {% if test.archived %}<span class="tag">archived</span>{% endif %}</h1>
     {% if test.ai_accepted_by %}<p class="small muted"><span class="tag t-ai">AI draft</span> accepted by {{ test.ai_accepted_by }}</p>{% endif %}
   </div>

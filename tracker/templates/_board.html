@@ -2,7 +2,7 @@
 <section class="readiness {{ 'ok' if rd.ready else 'blocked' }}">
   <div class="rd-head">
     <b>{{ 'Ready to release' if rd.ready else 'Not ready to release' }}</b>
-    <span class="small">{% if rd.ready %}every critical and high requirement is verified{% else %}{{ rd.blockers|length }} blocker{{ 's' if rd.blockers|length != 1 }}{% endif %}</span>
+    <span class="small">{% if rd.ready %}Every critical and high requirement is verified.{% else %}{{ rd.blockers|length }} blocker{{ 's' if rd.blockers|length != 1 }} must be fixed first.{% endif %}</span>
   </div>
   {% if rd.blockers or rd.warnings %}
   <ul>
@@ -12,8 +12,8 @@
   {% endif %}
 </section>
 <section class="board-summary">
-  <progress max="100" value="{{ board.summary.progress }}"></progress>
-  <b>{{ board.summary.progress }}%</b> verified · {{ board.summary.total }} requirements
+  <progress max="100" value="{{ board.summary.progress }}" aria-label="Verified"></progress>
+  <span><b>{{ board.summary.counts['verified'] }} of {{ board.summary.total }}</b> requirements verified ({{ board.summary.progress }}%)</span>
 </section>
 <div class="board">
   {% for col in board.columns %}
@@ -21,8 +21,9 @@
     <h3>{{ col.label }} <span>{{ col.requirements|length }}</span></h3>
     {% for r in col.requirements %}
     <a class="ticket" href="{{ url_for('tracker.requirement', rid=r.id) }}">
-      <code>{{ r.code }}</code> {{ r.title }}
-      <small>{% for t in r.active_tests %}<i class="dot s-{{ t.status }}" title="{{ t.title }}: {{ label(t.status) }}"></i>{% endfor %}</small>
+      <code>{{ r.code }}</code>
+      <span class="ticket-title">{{ r.title }}</span>
+      {% if r.active_tests %}<span class="proof" aria-label="Tests">{% for t in r.active_tests %}<i class="s-{{ t.status }}" title="{{ t.title }}: {{ label(t.status) }}"></i>{% endfor %}</span>{% endif %}
     </a>
     {% endfor %}
   </div>

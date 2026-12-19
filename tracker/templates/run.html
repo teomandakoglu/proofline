@@ -4,7 +4,7 @@
 {% block content %}
 <div class="head">
   <div>
-    <p class="crumb">Run #{{ run.id }} · {{ run.created_at.strftime('%Y-%m-%d %H:%M') }} · {{ run.executed_by or 'unknown tester' }}{% if run.sprint %} · {{ run.sprint.name }}{% endif %}</p>
+    <p class="crumb">Run #{{ run.id }} by {{ run.executed_by or 'an unknown tester' }}, {{ run.created_at.strftime('%Y-%m-%d %H:%M') }}{% if run.sprint %}, in {{ run.sprint.name }}{% endif %}</p>
     <h1><a href="{{ url_for('tracker.test_case', tid=run.test_case.id) }}">{{ run.test_case.title }}</a></h1>
   </div>
   <div class="big-status">{{ pill(run.status) }}</div>
@@ -18,7 +18,7 @@
         {% if r and r.attachments %}<div class="files">{% for a in r.attachments %}
           <a href="{{ url_for('files.download', aid=a.id) }}" class="file-chip" {% if not a.is_image %}download{% endif %}>
             {% if a.is_image %}<img src="{{ url_for('files.download', aid=a.id) }}" alt="{{ a.filename }}" loading="lazy">{% endif %}
-            <span>{{ a.filename }} · {% if a.size < 1024 %}{{ a.size }} B{% else %}{{ (a.size / 1024)|round|int }} KB{% endif %}</span></a>
+            <span>{{ a.filename }} ({% if a.size < 1024 %}{{ a.size }} B{% else %}{{ (a.size / 1024)|round|int }} KB{% endif %})</span></a>
         {% endfor %}</div>{% endif %}
       </td><td>{{ pill(r.result if r else 'not_run') }}</td></tr>
   {% endfor %}

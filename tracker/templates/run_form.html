@@ -23,9 +23,9 @@
       </fieldset>
       <div class="grid">
         <label>Actual result <input name="actual_{{ s.id }}"></label>
-        <label>Evidence <small>(link or note)</small><input name="evidence_{{ s.id }}" maxlength="1000"></label>
+        <label>Evidence <small>A link or a note</small><input name="evidence_{{ s.id }}" maxlength="1000"></label>
       </div>
-      <label class="file">Evidence files <small>(screenshot, PDF or log · up to 3 files, 2 MB each)</small>
+      <label class="file">Evidence files <small>Screenshot, PDF or log; up to 3 files of 2 MB each</small>
         <input type="file" name="file_{{ s.id }}" multiple accept="image/png,image/jpeg,image/gif,image/webp,application/pdf,text/plain"></label>
     </li>
   {% else %}<li class="empty">This test has no steps. Add steps before running it.</li>{% endfor %}

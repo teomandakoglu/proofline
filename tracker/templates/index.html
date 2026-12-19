@@ -24,7 +24,7 @@
     <h2>{{ p.name }}</h2>
     <p class="muted">{{ p.description or '—' }}</p>
     <progress max="100" value="{{ ((reqs | selectattr('status','equalto','verified') | list | length) / (reqs|length) * 100) | round if reqs else 0 }}"></progress>
-    <p class="small">{{ reqs|length }} requirements · {{ p.test_cases|rejectattr('archived')|list|length }} tests · {{ p.sprints|length }} sprints</p>
+    <p class="small">{{ reqs|length }} requirements, {{ p.test_cases|rejectattr("archived")|list|length }} test cases, {{ p.sprints|length }} sprints</p>
   </a>
 {% else %}
   <p class="empty">No projects yet.</p>

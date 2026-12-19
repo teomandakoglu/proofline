@@ -7,7 +7,7 @@
 <div class="cols">
 <section>
 <table class="table">
-  <thead><tr><th>Name</th><th>User name</th><th>Role</th></tr></thead>
+  <thead><tr><th>Name</th><th>Username</th><th>Role</th></tr></thead>
   <tbody>
   {% for m in project.members|sort(attribute='user.display_name') %}
     <tr><td>{{ m.user.display_name }}{% if current_user and m.user_id == current_user.id %} <span class="tag">you</span>{% endif %}</td>
@@ -44,7 +44,7 @@
     <h2>Add a member</h2>
     <form method="post" action="{{ url_for('auth.add_member', pid=project.id) }}" class="stack">
       {{ csrf() }}
-      <label>User name <input name="username" required placeholder="they sign up first"></label>
+      <label>Username <small>They need an account first</small><input name="username" required autocapitalize="none" spellcheck="false"></label>
       <label>Role <select name="role">{% for r in roles %}<option value="{{ r }}">{{ ROLE_LABELS[r] }}</option>{% endfor %}</select></label>
       <button>Add member</button>
     </form>

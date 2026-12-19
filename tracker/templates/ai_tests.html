@@ -16,7 +16,7 @@
     <label class="check"><input type="checkbox" name="draft" value="{{ d.model_dump_json() }}" checked> <b>{{ d.title }}</b></label>
     {% if d.preconditions %}<p class="small muted">Before: {{ d.preconditions }}</p>{% endif %}
     <ol class="steps">{% for s in d.steps %}
-      <li><div>{{ s.action }}</div><div class="small muted">Expect: {{ s.expected }}</div>
+      <li><div>{{ s.action }}</div><div class="small muted">Expected: {{ s.expected }}</div>
         <div class="crit-tags">{% for n in s.criteria if 1 <= n <= req.criteria|length %}<span class="crit-tag" title="{{ req.criteria[n - 1].text }}">checks {{ req.code }}.{{ n }}</span>{% endfor %}</div></li>
     {% endfor %}</ol>
   </section>

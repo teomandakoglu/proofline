@@ -4,7 +4,7 @@
 {% block content %}
 <div class="head">
   <div>
-    <p class="crumb">Sprint{% if sprint.start_date %} · {{ sprint.start_date }} → {{ sprint.end_date or '?' }}{% endif %}</p>
+    {% if sprint.start_date %}<p class="crumb">{{ sprint.start_date.strftime('%-d %b') }} to {{ sprint.end_date.strftime('%-d %b %Y') if sprint.end_date else 'open end' }}</p>{% endif %}
     <h1>{{ sprint.name }} <span class="tag t-{{ sprint.state }}">{{ sprint.state }}</span></h1>
     {% if sprint.goal %}<p class="muted">{{ sprint.goal }}</p>{% endif %}
     {% if sprint.state == 'closed' and sprint.close_note %}<p class="close-note"><b>Closed with open blockers.</b> Reason: {{ sprint.close_note }}</p>{% endif %}
@@ -29,7 +29,7 @@
 </section>
 <aside>
   {% if ai_error %}<section class="panel ai-box error-box" role="alert"><h2>AI</h2><p>{{ ai_error }}</p></section>{% endif %}
-  {% if ai_summary %}<section class="panel ai-box"><h2>AI summary <span class="small muted">· check it before you use it</span></h2><p class="small">{{ ai_summary }}</p></section>
+  {% if ai_summary %}<section class="panel ai-box"><h2>AI summary</h2><p class="small muted">Written by AI. Check it before you use it.</p><p class="small">{{ ai_summary }}</p></section>
   {% elif ai_enabled %}<section class="panel ai-box">{{ post_button(url_for('tracker.ai_summary', sid=sprint.id), 'Summarise this sprint with AI', 'ghost') }}</section>{% endif %}
 {% if allowed(project, 'sprint.write') %}
   {% if sprint.state != 'closed' %}

@@ -2,7 +2,7 @@
 {% block title %}{{ code }} {{ name }}{% endblock %}
 {% block content %}
 <section class="panel error-box">
-  <h1>{{ code }} · {{ name }}</h1>
+  <h1>{{ code }} {{ name }}</h1>
   <p>{{ message }}</p>
   <p><a class="btn" href="{{ url_for('tracker.index') }}">Back to projects</a></p>
 </section>
