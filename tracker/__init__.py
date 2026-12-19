@@ -66,6 +66,9 @@ def create_app(config: dict | None = None) -> Flask:
 
     engine = make_engine(app.config["DATABASE_URL"])
     create_tables(engine)
+    from tracker.seed import seed_on_start
+
+    seed_on_start(engine)
     app.extensions["db_sessionmaker"] = sessionmaker(engine, expire_on_commit=False)
     app.extensions["db_engine"] = engine
 

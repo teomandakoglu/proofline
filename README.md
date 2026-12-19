@@ -82,7 +82,8 @@ one small script (`tracker/static/board.js`) that refreshes the sprint board eve
 
 - **Stateless:** no files, no in-memory state; all data is in PostgreSQL. Any number of copies can run.
 - **Config from the environment only:** `DATABASE_URL`, `SECRET_KEY`, `PORT` (default 8080),
-  `WEB_CONCURRENCY` (default 2), `COOKIE_SECURE=1` behind HTTPS, and optionally
+  `WEB_CONCURRENCY` (default 2), `COOKIE_SECURE=1` behind HTTPS, `SEED_DEMO=1` with `DEMO_PASSWORD`
+  to create the demo at start-up where there is no shell (VibeHub), and optionally
   `ANTHROPIC_API_KEY` / `ANTHROPIC_BASE_URL` / `AI_MODEL` for the AI suggestions. See `.env.example`.
 - **Security:** login on every page (health checks excepted), role check on every route,
   CSRF token on every form, security headers (CSP without inline scripts,

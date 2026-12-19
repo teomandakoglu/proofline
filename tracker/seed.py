@@ -6,13 +6,15 @@ They all log in with the password in DEMO_PASSWORD (set it in .env; it is never 
 in the repo). The data shows every state the board can be in: verified, failed, waiting, no tests,
 an uncovered acceptance criterion, a closed sprint and an active sprint that is not ready to release.
 """
+import logging
 import os
 from datetime import UTC, date, datetime, timedelta
 
 import click
 from flask import current_app
 from flask.cli import with_appcontext
-from sqlalchemy import select
+from sqlalchemy import select, text
+from sqlalchemy.orm import Session
 from werkzeug.security import generate_password_hash
 
 from tracker.models import (
@@ -28,6 +30,8 @@ from tracker.models import (
     TestStep,
     User,
 )
+
+log = logging.getLogger(__name__)
 
 TEAM = [("deniz", "Deniz Kaya", "pm"), ("elif", "Elif Aydın", "analyst"), ("mert", "Mert Demir", "qa")]
 
@@ -152,6 +156,29 @@ def build(session, password: str) -> Project:
     run(closed_block, sprint2, 1, [ok])
     # the reminder test has not run yet: it waits for the email test account
     return project
+
+
+def seed_on_start(engine) -> bool:
+    """On a platform without a shell (VibeHub), SEED_DEMO=1 builds the demo once at start-up.
+    Workers start together, so one takes a lock; the others then see the demo users and skip."""
+    if os.environ.get("SEED_DEMO") != "1":
+        return False
+    password = os.environ.get("DEMO_PASSWORD", "")
+    if len(password) < 10:
+        log.warning("SEED_DEMO=1 but DEMO_PASSWORD is shorter than 10 characters: demo not created")
+        return False
+    with engine.begin() as conn:
+        if conn.dialect.name == "postgresql":
+            conn.execute(text("SELECT pg_advisory_xact_lock(413414)"))
+        session = Session(bind=conn)
+        if session.scalar(select(User).where(User.username.in_([u for u, _d, _r in TEAM]))):
+            session.close()
+            return False
+        build(session, password)
+        session.flush()
+        session.close()
+    log.info("Demo project Encore created (SEED_DEMO=1)")
+    return True
 
 
 @click.command("seed-demo")

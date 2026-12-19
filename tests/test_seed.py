@@ -24,3 +24,26 @@ def test_seed_demo_builds_the_encore_project(app, monkeypatch):
 
     again = runner.invoke(args=["seed-demo"])
     assert again.exit_code != 0 and "already exist" in again.output
+
+
+def test_seed_demo_on_start_runs_once(monkeypatch):
+    """SEED_DEMO=1 (no shell on the platform) builds the demo at start-up, and only once."""
+    from tracker import create_app
+    from tracker.seed import seed_on_start
+
+    monkeypatch.setenv("SEED_DEMO", "1")
+    monkeypatch.setenv("DEMO_PASSWORD", "short")
+    app = create_app({"DATABASE_URL": "sqlite://", "CSRF_ENABLED": False, "TESTING": True})
+    engine = app.extensions["db_engine"]
+    assert app.test_client().get("/api/projects/1/status").status_code in (302, 401, 404)  # nothing seeded
+
+    monkeypatch.setenv("DEMO_PASSWORD", PASSWORD)
+    assert seed_on_start(engine) is True
+    assert seed_on_start(engine) is False  # second start: users exist, nothing added
+    client = app.test_client()
+    assert login(client, "deniz").status_code == 302
+    assert len(client.get("/api/projects/1/status").get_json()["requirements"]) == 6
+
+    monkeypatch.delenv("SEED_DEMO")
+    assert seed_on_start(engine) is False
+    engine.dispose()
