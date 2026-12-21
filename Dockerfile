@@ -1,11 +1,12 @@
 # syntax=docker/dockerfile:1
 
 # Base image pinned by exact version tag and by digest.
-FROM python:3.13.18-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 AS base
+FROM python:3.13.18-slim-trixie@sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534 AS base
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
-    PIP_DISABLE_PIP_VERSION_CHECK=1
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PIP_ROOT_USER_ACTION=ignore
 # Pull Debian security fixes published after the base image was built
 # (for example the passwd/login.defs fix the platform image scan reports).
 RUN apt-get update \
@@ -33,6 +34,12 @@ RUN python -m pytest -q -p no:cacheprovider --cov=tracker --cov-fail-under=80
 FROM base AS runtime
 RUN useradd --no-create-home --uid 10001 appuser
 COPY --from=deps /venv /venv
+# pip is only needed to build the image. Its vendored copies of urllib3,
+# msgpack and setuptools are what the platform image scan flags, so the
+# running container ships without pip (system copy and venv copy).
+RUN /venv/bin/python -m pip uninstall -y -q pip \
+ && python -m pip uninstall -y -q pip \
+ && rm -rf /usr/local/lib/python3.13/ensurepip
 COPY --from=test /app/tracker ./tracker
 COPY --from=test /app/wsgi.py /app/gunicorn.conf.py ./
 ENV PATH="/venv/bin:$PATH" \
