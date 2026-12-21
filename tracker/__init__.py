@@ -111,6 +111,14 @@ def create_app(config: dict | None = None) -> Flask:
         response.headers.setdefault(
             "Content-Security-Policy", "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'"
         )
+        # The hosting proxy (Cloudflare) injects an analytics script into HTML, which the CSP
+        # above then blocks, leaving an error in every visitor's console. no-transform asks
+        # proxies to pass responses through unchanged.
+        cache_control = response.headers.get("Cache-Control")
+        if not cache_control:
+            response.headers["Cache-Control"] = "no-transform"
+        elif "no-transform" not in cache_control:
+            response.headers["Cache-Control"] = f"{cache_control}, no-transform"
         return response
 
     # Health endpoints first: they need no form token, no login, no database (liveness).

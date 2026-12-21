@@ -23,6 +23,14 @@ def test_pages_send_security_headers(client):
     assert "default-src 'self'" in r.headers["Content-Security-Policy"]
 
 
+def test_pages_ask_proxies_not_to_rewrite_them(client):
+    # A CDN in front of the app may inject scripts into HTML; the strict CSP
+    # would block them and log errors. no-transform tells the proxy to leave
+    # the page as the app sent it.
+    assert "no-transform" in client.get("/login").headers["Cache-Control"]
+    assert "no-transform" in client.get("/healthz").headers["Cache-Control"]
+
+
 # --- FR-01..04: projects and epics ------------------------------------------------
 
 def test_fr01_create_project_and_list_it(client, make):

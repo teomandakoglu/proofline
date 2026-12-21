@@ -155,6 +155,7 @@ def test_screenshot_is_kept_with_the_result(client, make):
     file = client.get(f"/attachments/{link}")
     assert file.data == PNG and file.mimetype == "image/png"
     assert "sandbox" in file.headers["Content-Security-Policy"]
+    assert file.headers["Cache-Control"] == "private, max-age=300, no-transform"
 
 
 def test_file_type_is_checked_by_content_not_name(client, make):
