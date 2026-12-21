@@ -77,7 +77,7 @@ JSON API (used by the tests, handy for checks): `/api/projects/<id>/status`, `/a
 
 ## Stack and design
 
-Python 3.13 · Flask 3.1 · SQLAlchemy 2.1 · PostgreSQL (psycopg 3) · gunicorn · server-rendered HTML,
+Python 3.15 · Flask 3.1 · SQLAlchemy 2.1 · PostgreSQL (psycopg 3) · gunicorn · server-rendered HTML,
 one small script (`tracker/static/board.js`) that refreshes the sprint board every 4 seconds.
 
 - **Stateless:** no files, no in-memory state; all data is in PostgreSQL. Any number of copies can run.

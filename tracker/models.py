@@ -54,7 +54,7 @@ class User(Base):
     locked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
-    memberships: Mapped[list["Membership"]] = relationship(back_populates="user", cascade="all, delete-orphan")
+    memberships: Mapped[list[Membership]] = relationship(back_populates="user", cascade="all, delete-orphan")
 
 
 class Membership(Base):
@@ -66,7 +66,7 @@ class Membership(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
     role: Mapped[str] = mapped_column(String(10))
 
-    project: Mapped["Project"] = relationship(back_populates="members")
+    project: Mapped[Project] = relationship(back_populates="members")
     user: Mapped[User] = relationship(back_populates="memberships")
 
     @validates("role")
@@ -85,13 +85,13 @@ class Project(Base):
     archived: Mapped[bool] = mapped_column(default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
-    epics: Mapped[list["Epic"]] = relationship(back_populates="project", order_by="Epic.id")
-    test_cases: Mapped[list["TestCase"]] = relationship(back_populates="project", order_by="TestCase.id")
-    sprints: Mapped[list["Sprint"]] = relationship(back_populates="project", order_by="Sprint.id")
+    epics: Mapped[list[Epic]] = relationship(back_populates="project", order_by="Epic.id")
+    test_cases: Mapped[list[TestCase]] = relationship(back_populates="project", order_by="TestCase.id")
+    sprints: Mapped[list[Sprint]] = relationship(back_populates="project", order_by="Sprint.id")
     members: Mapped[list[Membership]] = relationship(back_populates="project", cascade="all, delete-orphan")
 
     @property
-    def requirements(self) -> list["Requirement"]:
+    def requirements(self) -> list[Requirement]:
         return [r for e in self.epics for r in e.requirements]
 
     def role_of(self, user: User | None) -> str | None:
@@ -111,7 +111,7 @@ class Epic(Base):
     archived: Mapped[bool] = mapped_column(default=False)
 
     project: Mapped[Project] = relationship(back_populates="epics")
-    requirements: Mapped[list["Requirement"]] = relationship(back_populates="epic", order_by="Requirement.number")
+    requirements: Mapped[list[Requirement]] = relationship(back_populates="epic", order_by="Requirement.number")
 
 
 class Requirement(Base):
@@ -129,11 +129,11 @@ class Requirement(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
 
     epic: Mapped[Epic] = relationship(back_populates="requirements")
-    test_cases: Mapped[list["TestCase"]] = relationship(
+    test_cases: Mapped[list[TestCase]] = relationship(
         secondary=requirement_tests, back_populates="requirements", order_by="TestCase.id"
     )
-    sprints: Mapped[list["Sprint"]] = relationship(secondary=sprint_requirements, back_populates="requirements")
-    criteria: Mapped[list["AcceptanceCriterion"]] = relationship(
+    sprints: Mapped[list[Sprint]] = relationship(secondary=sprint_requirements, back_populates="requirements")
+    criteria: Mapped[list[AcceptanceCriterion]] = relationship(
         back_populates="requirement", order_by="AcceptanceCriterion.position", cascade="all, delete-orphan"
     )
 
@@ -158,11 +158,11 @@ class Requirement(Base):
         self.criteria = new
 
     @property
-    def uncovered_criteria(self) -> list["AcceptanceCriterion"]:
+    def uncovered_criteria(self) -> list[AcceptanceCriterion]:
         return [c for c in self.criteria if c.status == st.NO_TESTS]
 
     @property
-    def active_tests(self) -> list["TestCase"]:
+    def active_tests(self) -> list[TestCase]:
         return [t for t in self.test_cases if not t.archived]
 
     @property
@@ -181,10 +181,10 @@ class AcceptanceCriterion(Base):
     text: Mapped[str] = mapped_column(String(500))
 
     requirement: Mapped[Requirement] = relationship(back_populates="criteria")
-    steps: Mapped[list["TestStep"]] = relationship(secondary=step_criteria, back_populates="criteria")
+    steps: Mapped[list[TestStep]] = relationship(secondary=step_criteria, back_populates="criteria")
 
     @property
-    def active_steps(self) -> list["TestStep"]:
+    def active_steps(self) -> list[TestStep]:
         return [s for s in self.steps if not s.test_case.archived]
 
     @property
@@ -213,15 +213,15 @@ class TestCase(Base):
     requirements: Mapped[list[Requirement]] = relationship(
         secondary=requirement_tests, back_populates="test_cases", order_by="Requirement.number"
     )
-    steps: Mapped[list["TestStep"]] = relationship(
+    steps: Mapped[list[TestStep]] = relationship(
         back_populates="test_case", order_by="TestStep.position", cascade="all, delete-orphan"
     )
-    runs: Mapped[list["TestRun"]] = relationship(
+    runs: Mapped[list[TestRun]] = relationship(
         back_populates="test_case", order_by="TestRun.id.desc()", cascade="all, delete-orphan"
     )
 
     @property
-    def last_run(self) -> "TestRun | None":
+    def last_run(self) -> TestRun | None:
         return self.runs[0] if self.runs else None
 
     @property
@@ -290,9 +290,9 @@ class TestRun(Base):
 
     test_case: Mapped[TestCase] = relationship(back_populates="runs")
     sprint: Mapped[Sprint | None] = relationship()
-    step_results: Mapped[list["StepResult"]] = relationship(back_populates="run", cascade="all, delete-orphan")
+    step_results: Mapped[list[StepResult]] = relationship(back_populates="run", cascade="all, delete-orphan")
 
-    def result_for(self, step: TestStep) -> "StepResult | None":
+    def result_for(self, step: TestStep) -> StepResult | None:
         return next((r for r in self.step_results if r.step_id == step.id), None)
 
     @property
@@ -314,7 +314,7 @@ class StepResult(Base):
 
     run: Mapped[TestRun] = relationship(back_populates="step_results")
     step: Mapped[TestStep] = relationship()
-    attachments: Mapped[list["Attachment"]] = relationship(
+    attachments: Mapped[list[Attachment]] = relationship(
         back_populates="step_result", order_by="Attachment.id", cascade="all, delete-orphan"
     )
 
