@@ -4,6 +4,9 @@ CENG413 Software Quality Standards, term project. One web app where a team write
 links test cases to them, plans sprints and runs the tests. When QA saves a result, the requirement,
 the sprint board and the project overview change right away.
 
+**Live on VibeHub:** https://ceng413-220218002-proofline.okan-uni.atptech.services
+Create an account and start a project: you become its manager and can try every step yourself.
+
 Traceability: **epic → requirement → test case → step → result**.
 
 ## Screenshots
@@ -137,7 +140,7 @@ flask --app wsgi run --port 8080
 ### Tests and the pipeline
 
 ```bash
-python -m pytest --cov=tracker          # 97 tests: rules, every feature over HTTP, bonuses, AI (mocked)
+python -m pytest --cov=tracker          # 99 tests: rules, every feature over HTTP, bonuses, AI (mocked)
 ./pipeline.sh                           # lint, test (coverage ≥ 80%), sast, secrets, deps, docker
 ./pipeline.sh lint test                 # only some stages
 ```
