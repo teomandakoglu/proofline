@@ -353,7 +353,8 @@ label.file input[type=file] { border: 1px dashed var(--node-off); background: va
 /* AI suggestions: a dashed frame marks text a model wrote, so it is never mistaken for a person's */
 .ai-box { border-style: dashed; border-color: #b98cff; background: #fcfaff; }
 .ai-box h2 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.ai-box form.inline + form.inline { margin-left: 6px; }
+/* the AI buttons wrap as a group, with the same gap across and down */
+.ai-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .ai-box.error-box { border-color: var(--fail); background: var(--surface); }
 .drafts .draft { margin-bottom: 0; }
 .drafts .steps { margin-top: 12px; }

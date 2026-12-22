@@ -68,8 +68,10 @@
   {% if ai_enabled and (allowed(project, 'requirement.write') or allowed(project, 'test.write')) %}
   <section class="panel ai-box">
     <h2>Ask AI</h2><p class="small muted">Suggestions only. Nothing changes until you accept one.</p>
-    {% if allowed(project, 'requirement.write') %}{{ post_button(url_for('tracker.ai_priority', rid=req.id), 'Suggest a priority', 'ghost') }}{% endif %}
-    {% if allowed(project, 'test.write') and req.criteria %}{{ post_button(url_for('tracker.ai_tests', rid=req.id), 'Draft tests from the criteria', 'ghost') }}{% endif %}
+    <div class="ai-actions">
+      {% if allowed(project, 'requirement.write') %}{{ post_button(url_for('tracker.ai_priority', rid=req.id), 'Suggest a priority', 'ghost') }}{% endif %}
+      {% if allowed(project, 'test.write') and req.criteria %}{{ post_button(url_for('tracker.ai_tests', rid=req.id), 'Draft tests from the criteria', 'ghost') }}{% endif %}
+    </div>
   </section>
   {% endif %}
   <section class="panel">

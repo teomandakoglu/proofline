@@ -34,6 +34,17 @@ last result.
 
 ![Run #4: step 2 failed, with a log file as evidence](docs/screenshots/test-run.png)
 
+**AI suggestions (live on the site).** Claude only suggests; nothing is saved until a person accepts it.
+A priority with its reason, test drafts written from the acceptance criteria (each step names the
+criterion it checks, and one draft is a negative case), and a sprint summary that can become the
+close reason.
+
+![AI suggests a priority for FR-03, with its reason](docs/screenshots/ai-priority.png)
+
+![AI test drafts for FR-03, each step tagged with the criterion it checks](docs/screenshots/ai-tests.png)
+
+![AI summary of Sprint 2 next to the release gate](docs/screenshots/ai-summary.png)
+
 ## Roles and flow
 
 Everyone logs in. Each person has one role per project, and the app enforces it (403 otherwise,
