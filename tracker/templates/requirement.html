@@ -20,7 +20,7 @@
       <div class="crit-text">{{ c.text }}</div>
       <div class="crit-steps">
         {% for s in c.active_steps %}
-          <a class="stepref" href="{{ url_for('tracker.test_case', tid=s.test_case_id) }}" title="{{ s.action }}">{{ s.test_case.title|truncate(28) }}, step {{ s.position }}</a>
+          <a class="stepref" href="{{ url_for('tracker.test_case', tid=s.test_case_id) }}" title="{{ s.test_case.title }}, step {{ s.position }}: {{ s.action }}">Step {{ s.position }} · {{ s.test_case.title }}</a>
         {% else %}<span class="gap">not covered by any test step</span>{% endfor %}
       </div>
       {% if c.status == 'no_tests' %}<span class="pill s-no_tests">Not covered</span>{% else %}{{ pill(c.status) }}{% endif %}

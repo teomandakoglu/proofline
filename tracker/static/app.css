@@ -326,7 +326,7 @@ ol.criteria > li::marker { color: var(--muted); font-weight: 600; }
 .crit-text { font-weight: 550; }
 .crit-steps { grid-column: 1; display: flex; flex-wrap: wrap; gap: 6px; }
 ol.criteria > li > .pill { grid-column: 2; grid-row: 1 / span 2; }
-.stepref { font-size: .8rem; text-decoration: none; color: var(--ink-2); border: 1px solid var(--line); border-radius: var(--r-s); padding: 1px 8px; }
+.stepref { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; font-size: .8rem; text-decoration: none; color: var(--ink-2); border: 1px solid var(--line); border-radius: var(--r-s); padding: 1px 8px; }
 .stepref:hover { border-color: var(--ink-2); }
 .gap { font-size: .8rem; color: var(--wait); }
 .crit-tags { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }

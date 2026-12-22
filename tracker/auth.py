@@ -24,7 +24,7 @@ USERNAME = re.compile(r"^[a-z0-9_.-]{3,40}$")
 MIN_PASSWORD, MAX_PASSWORD = 6, 128
 MAX_FAILED_LOGINS = 5
 LOCK_TIME = timedelta(minutes=5)
-# Checked when the user does not exist, so a wrong user name takes as long as a wrong password.
+# Checked when the user does not exist, so a wrong username takes as long as a wrong password.
 _DUMMY_HASH = generate_password_hash("not-a-real-password-just-for-timing")
 
 
@@ -93,13 +93,13 @@ def register():
         display_name = (request.form.get("display_name") or "").strip()[:80] or username
         password = request.form.get("password") or ""
         if not USERNAME.fullmatch(username):
-            error = "User name: 3-40 characters, lower-case letters, digits, dot, dash or underscore."
+            error = "Username: 3-40 characters, lower-case letters, digits, dot, dash or underscore."
         elif not MIN_PASSWORD <= len(password) <= MAX_PASSWORD:
             error = f"Password: at least {MIN_PASSWORD} characters."
         elif password != request.form.get("password2"):
             error = "The two passwords are not the same."
         elif db().scalar(select(func.count()).select_from(User).where(User.username == username)):
-            error = "This user name is taken."
+            error = "This username is taken."
         if error is None:
             user = User(username=username, display_name=display_name, password_hash=generate_password_hash(password))
             db().add(user)
@@ -119,7 +119,7 @@ def login():
         now = datetime.now(UTC)
         if user is None:
             check_password_hash(_DUMMY_HASH, password)
-            error = "Wrong user name or password."
+            error = "Wrong username or password."
         elif user.locked_until and aware(user.locked_until) > now:
             error = "Too many wrong passwords. Try again in a few minutes."
         elif not check_password_hash(user.password_hash, password):
@@ -127,7 +127,7 @@ def login():
             if user.failed_logins >= MAX_FAILED_LOGINS:
                 user.failed_logins, user.locked_until = 0, now + LOCK_TIME
             db().commit()
-            error = "Wrong user name or password."
+            error = "Wrong username or password."
         else:
             user.failed_logins, user.locked_until = 0, None
             db().commit()
@@ -172,7 +172,7 @@ def add_member(pid):
         abort(400, "Choose a role.")
     user = db().scalar(select(User).where(User.username == username))
     if user is None:
-        abort(400, "No user with this user name. They need to sign up first.")
+        abort(400, "No user with this username. They need to sign up first.")
     existing = next((m for m in project.members if m.user_id == user.id), None)
     if existing:
         abort(400, "Already a member. Change the role in the list instead.")

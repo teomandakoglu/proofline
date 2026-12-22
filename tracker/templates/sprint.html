@@ -45,7 +45,7 @@
       <p class="small">Release gate: {{ sprint.readiness.blockers|length }} blocker{{ 's' if sprint.readiness.blockers|length != 1 }}. Fix them, or close with a reason that will be kept.</p>
       <form method="post" action="{{ url_for('tracker.sprint_state', sid=sprint.id) }}" class="stack">
         {{ csrf() }}<input type="hidden" name="state" value="closed">
-        <label>Reason <textarea name="close_note" rows="2" required maxlength="1000" placeholder="e.g. FR-03 moves to Sprint 2, agreed with the customer">{{ ai_summary or '' }}</textarea></label>
+        <label>Reason <textarea name="close_note" rows="2" required maxlength="1000" placeholder="e.g. FR-03 moves to the next sprint, agreed with the customer">{{ ai_summary or '' }}</textarea></label>
         <button class="danger">Close with open blockers</button>
       </form>
     {% endif %}
